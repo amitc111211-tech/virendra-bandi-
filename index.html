@@ -5985,9 +5985,28 @@
       const chocoSecondaryGrid = document.getElementById('chocoSecondaryGrid');
       const allTextsEditorContainer = document.getElementById('allTextsEditorContainer');
       let clearLogsArmed = false, clearLogsArmTimer = null;
+      let hasHydratedFromCloud = false;
+      let adminHasUnsavedEdits = false;
+      let closeWarningArmed = false;
+
+      function markAdminDirty() {
+        adminHasUnsavedEdits = true;
+        closeWarningArmed = false;
+        if (saveCloudBtn && !saveCloudBtn.disabled) {
+          saveCloudBtn.innerHTML = '<span>☁️ Save Permanently • Unsaved</span>';
+        }
+      }
+
+      function clearAdminDirty() {
+        adminHasUnsavedEdits = false;
+        closeWarningArmed = false;
+        if (saveCloudBtn) {
+          saveCloudBtn.innerHTML = '<span>☁️ Save Permanently (Live)</span>';
+        }
+      }
 
       function escapeHtmlStr(str) {
-        return String(str ?? '')
+        return String(str || '')
           .replace(/&/g, '&amp;')
           .replace(/</g, '&lt;')
           .replace(/>/g, '&gt;')
@@ -6000,136 +6019,130 @@
         return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
       }
 
-      function renderTrackerTab() {
-        if (!trackerSessionsList || !trackerHeroBox) return;
-        const sessions = Array.isArray(allTrackedSessions) ? allTrackedSessions : [];
-        const visitorSessions = sessions.filter((s) => !s.isAdmin);
-        const displayList = sessions.length ? sessions : [mySessionLog];
-
-        const answeredSession = displayList.find((s) => s.proposalAnswer === 'YES' || s.proposalAnswer === 'NO');
-        const maxPageEver = displayList.reduce((mx, s) => Math.max(mx, Number(s.maxPage) || 1), 1);
-
-        trTotalVisits.textContent = String(visitorSessions.length || displayList.length);
-        trMaxPage.textContent = `Page ${maxPageEver}/5`;
-
-        trackerHeroBox.classList.remove('answered-yes', 'answered-no');
-        if (answeredSession && answeredSession.proposalAnswer === 'YES') {
-          trackerHeroBox.classList.add('answered-yes');
-          trackerHeroTitle.textContent = '💍 SHE SAID YES! 🤍💙';
-          trackerHeroSub.textContent = answeredSession.proposalNote
-            ? `Message: "${answeredSession.proposalNote}"`
-            : `Accepted at ${fmtClock(answeredSession.updatedAt)} ✨`;
-          trProposalStat.textContent = 'YES 🤍💙';
-          if (trackerTabBtn) trackerTabBtn.innerHTML = '📊 Tracker<span class="tab-dot"></span>';
-        } else if (answeredSession && answeredSession.proposalAnswer === 'NO') {
-          trackerHeroBox.classList.add('answered-no');
-          trackerHeroTitle.textContent = '💔 Proposal Answer: NO';
-          trackerHeroSub.textContent = answeredSession.proposalNote
-            ? `Message: "${answeredSession.proposalNote}"`
-            : `Answered at ${fmtClock(answeredSession.updatedAt)}`;
-          trProposalStat.textContent = 'NO';
-          if (trackerTabBtn) trackerTabBtn.innerHTML = '📊 Tracker<span class="tab-dot" style="background:#ef4444;"></span>';
-        } else {
-          trackerHeroTitle.textContent = '⏳ Waiting for her answer...';
-          trackerHeroSub.textContent = `Latest step: ${displayList[0] ? (displayList[0].lastStep || 'Opened Website') : 'No visits yet'}`;
-          trProposalStat.textContent = 'Pending';
-          if (trackerTabBtn) trackerTabBtn.textContent = '📊 Tracker';
-        }
-
-        if (!displayList.length) {
-          trackerSessionsList.innerHTML = '<p class="modal-hint" style="text-align:center; padding:16px 0;">No visits recorded yet.</p>';
-          return;
-        }
-
-        trackerSessionsList.innerHTML = displayList.slice(0, 15).map((s) => {
-          const ansPill = s.proposalAnswer === 'YES'
-            ? '<span class="tracker-pill yes">💍 YES</span>'
-            : (s.proposalAnswer === 'NO' ? '<span class="tracker-pill no">💔 NO</span>' : '');
-          const adminPill = s.isAdmin ? '<span class="tracker-pill admin">🔐 Admin</span>' : '';
-          const events = Array.isArray(s.events) ? s.events.slice(-12).reverse() : [];
-          const noteHtml = s.proposalNote
-            ? `<div class="tracker-reply-quote">💌 "${escapeHtmlStr(s.proposalNote)}"</div>`
-            : '';
-          return `
-            <div class="tracker-session-card">
-              <div class="tracker-session-head">
-                <div style="display:flex; align-items:center; gap:5px; flex-wrap:wrap;">
-                  <strong style="font-size:12.5px; color:#0f2347;">${escapeHtmlStr(s.device || '📱 Visitor')}</strong>
-                  <span class="tracker-pill">Page ${Number(s.maxPage) || 1}/5</span>
-                  ${ansPill}${adminPill}
-                </div>
-                <span class="tracker-ev-time">${fmtClock(s.updatedAt)}</span>
-              </div>
-              <ul class="tracker-events-list">
-                ${events.map((ev) => `
-                  <li class="tracker-event-item">
-                    <span class="tracker-ev-time">${fmtClock(ev.time)}</span>
-                    <span>${escapeHtmlStr(ev.label)}</span>
-                  </li>
-                `).join('')}
-              </ul>
-              ${noteHtml}
-            </div>`;
-        }).join('');
+      function fmtSec(sec) {
+        const s = Math.max(0, Number(sec) || 0);
+        const m = Math.floor(s / 60);
+        const r = Math.floor(s % 60);
+        return `${m}:${String(r).padStart(2, '0')}`;
       }
 
-      if (clearTrackerLogsBtn) {
-        clearTrackerLogsBtn.addEventListener('click', async () => {
-          if (!clearLogsArmed) {
-            clearLogsArmed = true;
-            clearTrackerLogsBtn.textContent = 'Tap again to confirm';
-            if (clearLogsArmTimer) clearTimeout(clearLogsArmTimer);
-            clearLogsArmTimer = setTimeout(() => {
-              clearLogsArmed = false;
-              clearTrackerLogsBtn.textContent = 'Clear Logs';
-            }, 3000);
-            return;
-          }
-          clearLogsArmed = false;
-          if (clearLogsArmTimer) clearTimeout(clearLogsArmTimer);
-          clearTrackerLogsBtn.textContent = 'Clear Logs';
-          allTrackedSessions = [];
-          if (window.__cloudSync && window.__cloudSync.clearActivityLogs) {
-            await window.__cloudSync.clearActivityLogs();
-          }
-          renderTrackerTab();
+      function compressImageFile(file, maxDim = 900, quality = 0.85) {
+        return new Promise((resolve) => {
+          const reader = new FileReader();
+          reader.onload = (ev) => {
+            const img = new Image();
+            img.onload = () => {
+              let w = img.naturalWidth || img.width;
+              let h = img.naturalHeight || img.height;
+              if (w > maxDim || h > maxDim) {
+                const ratio = Math.min(maxDim / w, maxDim / h);
+                w = Math.round(w * ratio);
+                h = Math.round(h * ratio);
+              }
+              const c = document.createElement('canvas');
+              c.width = w; c.height = h;
+              c.getContext('2d').drawImage(img, 0, 0, w, h);
+              resolve(c.toDataURL('image/jpeg', quality));
+            };
+            img.onerror = () => resolve(ev.target.result);
+            img.src = ev.target.result;
+          };
+          reader.readAsDataURL(file);
         });
       }
 
-      /* ==================== ADMIN CHOCOLATE PICKER UI ==================== */
+      function rotateDataUrl90(dataUrl) {
+        return new Promise((resolve) => {
+          const img = new Image();
+          img.onload = () => {
+            const c = document.createElement('canvas');
+            c.width = img.naturalHeight || img.height;
+            c.height = img.naturalWidth || img.width;
+            const ctx = c.getContext('2d');
+            ctx.translate(c.width / 2, c.height / 2);
+            ctx.rotate(Math.PI / 2);
+            ctx.drawImage(img, -img.width / 2, -img.height / 2);
+            resolve(c.toDataURL('image/jpeg', 0.88));
+          };
+          img.onerror = () => resolve(dataUrl);
+          img.src = dataUrl;
+        });
+      }
+
+      // Admin Modal Tabs Switching
+      document.querySelectorAll('.modal-tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.modal-tab-btn').forEach((b) => b.classList.remove('active'));
+          document.querySelectorAll('.tab-panel').forEach((p) => p.classList.remove('active'));
+          btn.classList.add('active');
+          const panel = document.getElementById(`tab-${btn.dataset.tab}`);
+          if (panel) panel.classList.add('active');
+          if (btn.dataset.tab === 'tracker') renderTrackerTab();
+          if (btn.dataset.tab === 'photos') drawPupilAlignmentPreview();
+        });
+      });
+
+      // Render Eye Photos Thumbnails
+      function renderEyeThumbs() {
+        eyeThumbsContainer.innerHTML = '';
+        state.customEyeDataUrls.forEach((url, idx) => {
+          const wrap = document.createElement('div');
+          wrap.className = 'thumb-item';
+          wrap.innerHTML = `
+            <img src="${url}" alt="Eye ${idx + 1}" />
+            <button type="button" class="thumb-rot" title="Rotate 90°">↻</button>
+            <button type="button" class="thumb-del" title="Remove">✕</button>
+          `;
+          wrap.querySelector('.thumb-rot').addEventListener('click', async () => {
+            state.customEyeDataUrls[idx] = await rotateDataUrl90(state.customEyeDataUrls[idx]);
+            renderEyeThumbs();
+            markAdminDirty();
+          });
+          wrap.querySelector('.thumb-del').addEventListener('click', () => {
+            state.customEyeDataUrls.splice(idx, 1);
+            renderEyeThumbs();
+            markAdminDirty();
+          });
+          eyeThumbsContainer.appendChild(wrap);
+        });
+      }
+
+      // Render 12-Chocolate Custom Picker
       function renderChocolatePickerUI() {
         if (!chocoPrimaryGrid || !chocoSecondaryGrid || !chocoPreviewRow) return;
         const activeList = getActiveChocolates();
-        chocoPreviewRow.innerHTML = activeList.map((c, idx) => createWholePacketPreviewSvg(c, `prev_${idx}_${c.id}`)).join('');
+        chocoPreviewRow.innerHTML = activeList.map((c, i) => createWholePacketPreviewSvg(c, `prev_${i}_${c.id}`)).join('');
 
         chocoPrimaryGrid.innerHTML = CHOCOLATE_CATALOG.map((c) => {
-          const sel = state.chocolateConfig.primary === c.id;
+          const sel = state.chocolateConfig.primary === c.id ? 'selected' : '';
           return `
-            <button type="button" class="choco-option-card ${sel ? 'selected' : ''}" data-slot="primary" data-id="${c.id}">
-              <span class="choco-swatch" style="background:linear-gradient(135deg, ${c.wrap1}, ${c.crimp});"></span>
+            <button type="button" class="choco-option-card ${sel}" data-slot="primary" data-id="${c.id}">
+              <span class="choco-swatch" style="background:linear-gradient(135deg,${c.wrap1},${c.wrap2});"></span>
               <span class="choco-opt-meta">
-                <span class="choco-opt-name">${c.name}</span>
-                <span class="choco-opt-sub">${c.sub}</span>
+                <span class="choco-opt-name">${escapeHtmlStr(c.name)}</span>
+                <span class="choco-opt-sub">${escapeHtmlStr(c.sub)}</span>
               </span>
             </button>`;
         }).join('');
 
-        const noneSelected = !state.chocolateConfig.secondary || state.chocolateConfig.secondary === 'none';
-        chocoSecondaryGrid.innerHTML = `
-          <button type="button" class="choco-option-card ${noneSelected ? 'selected' : ''}" data-slot="secondary" data-id="none">
-            <span class="choco-swatch" style="background:linear-gradient(135deg, #e2e8f0, #94a3b8);"></span>
+        const noneSel = (!state.chocolateConfig.secondary || state.chocolateConfig.secondary === 'none') ? 'selected' : '';
+        const secNoneHtml = `
+          <button type="button" class="choco-option-card ${noneSel}" data-slot="secondary" data-id="none">
+            <span class="choco-swatch" style="background:#e2e8f0; display:flex; align-items:center; justify-content:center; font-size:11px; color:#475569;">✕</span>
             <span class="choco-opt-meta">
-              <span class="choco-opt-name">None (Single)</span>
-              <span class="choco-opt-sub">Only 1 chocolate</span>
+              <span class="choco-opt-name">None (Only 1)</span>
+              <span class="choco-opt-sub">Single bar</span>
             </span>
-          </button>` + CHOCOLATE_CATALOG.map((c) => {
-          const sel = state.chocolateConfig.secondary === c.id;
+          </button>`;
+
+        chocoSecondaryGrid.innerHTML = secNoneHtml + CHOCOLATE_CATALOG.map((c) => {
+          const sel = state.chocolateConfig.secondary === c.id ? 'selected' : '';
           return `
-            <button type="button" class="choco-option-card ${sel ? 'selected' : ''}" data-slot="secondary" data-id="${c.id}">
-              <span class="choco-swatch" style="background:linear-gradient(135deg, ${c.wrap1}, ${c.crimp});"></span>
+            <button type="button" class="choco-option-card ${sel}" data-slot="secondary" data-id="${c.id}">
+              <span class="choco-swatch" style="background:linear-gradient(135deg,${c.wrap1},${c.wrap2});"></span>
               <span class="choco-opt-meta">
-                <span class="choco-opt-name">${c.name}</span>
-                <span class="choco-opt-sub">${c.sub}</span>
+                <span class="choco-opt-name">${escapeHtmlStr(c.name)}</span>
+                <span class="choco-opt-sub">${escapeHtmlStr(c.sub)}</span>
               </span>
             </button>`;
         }).join('');
@@ -6140,107 +6153,98 @@
               state.chocolateConfig[btn.dataset.slot] = btn.dataset.id;
               renderSelectedChocolates();
               renderChocolatePickerUI();
+              markAdminDirty();
             });
           });
         });
       }
 
-      /* ==================== ADMIN FULL WEBSITE TEXT EDITOR UI ==================== */
+      // Render Full Website Text Editor
       const TEXT_EDITOR_GROUPS = [
         {
-          title: "🔊 Opening Sound Screen & Browser Title",
+          title: '🔊 Opening Sound Screen & Page 1',
           fields: [
-            { key: "pageTitle", label: "Browser Tab Title" },
-            { key: "introTitle", label: "Sound Screen Heading" },
-            { key: "introSub", label: "Sound Screen Subtitle" },
-            { key: "introCta", label: "Start Button Text" },
-            { key: "introMute", label: "Mute Link Text" }
+            { key: 'pageTitle', label: 'Browser Tab Title' },
+            { key: 'introTitle', label: 'Sound Screen Heading' },
+            { key: 'introSub', label: 'Sound Screen Subtitle' },
+            { key: 'introCta', label: 'Ready Button Text' },
+            { key: 'introMute', label: 'Mute Link Text' },
+            { key: 'timerPrefix', label: 'Page 1 Timer Prefix (Before Date)' },
+            { key: 'heartHint', label: 'Page 1 Below-Heart Prompt' }
           ]
         },
         {
-          title: "🌙 Page 1 — Celestial Heart & Timer",
+          title: '🍫 Page 2: Secret Password Gate',
           fields: [
-            { key: "timerPrefix", label: "Timer Top Line (before Date)" },
-            { key: "heartHint", label: "Text Below Split Heart" }
+            { key: 'p2Question', label: 'Secret Question Heading' },
+            { key: 'p2Sub', label: 'Secret Question Subtitle' },
+            { key: 'p2Placeholder', label: 'Input Placeholder' },
+            { key: 'p2UnlockBtn', label: 'Unlock Button Text' },
+            { key: 'p2WrongMsg', label: 'Wrong Answer Devil Warning' },
+            { key: 'p2LangBadge', label: 'Bottom Languages Badge' },
+            { key: 'p2SharePrompt', label: 'Custom Share Chocolate Prompt (blank = Auto)' }
           ]
         },
         {
-          title: "🍫 Page 2 — Secret Gate & Chocolates",
+          title: '🌌 Page 3: Living Universe & Floating Eyes',
           fields: [
-            { key: "p2Question", label: "Secret Question Heading" },
-            { key: "p2Sub", label: "Question Subtitle" },
-            { key: "p2Placeholder", label: "Input Box Placeholder" },
-            { key: "p2UnlockBtn", label: "Unlock Button Text" },
-            { key: "p2WrongMsg", label: "Wrong Password Warning" },
-            { key: "p2LangBadge", label: "Bottom Language Badge" },
-            { key: "p2SharePrompt", label: "Tap Chocolate Prompt (leave blank for Auto)" }
+            { key: 'p3Quote', label: 'Center Moon Quote' },
+            { key: 'p3Btn', label: 'Center Action Button' },
+            { key: 'p3DragHint', label: 'Bottom Drag/Tap Hint' }
           ]
         },
         {
-          title: "👀 Page 3 — Universe & Floating Eyes",
+          title: '🌕 Page 4: 3D Moon Mosaic & Imagination Popup',
           fields: [
-            { key: "p3Quote", label: "Center Glass Box Message", multiline: true },
-            { key: "p3Btn", label: "Reality Button Text" },
-            { key: "p3DragHint", label: "Bottom Drag/Tap Hint" }
+            { key: 'p4SideText', label: 'Top-Left Poetic Card Text' },
+            { key: 'p4ZoomPopup', label: 'Zoom-Out Popup Button' },
+            { key: 'p4ZoomSub', label: 'Zoom-Out Popup Subtitle' },
+            { key: 'p4FinalQuote', label: 'Final Revealed Moon Quote' },
+            { key: 'p4ImagTitle', label: 'Imagination Popup Question' },
+            { key: 'p4ImagYes', label: 'Imagination Yes Button' },
+            { key: 'p4ImagNo', label: 'Imagination No Button' },
+            { key: 'p4ImagTease', label: 'Tease Message when No Clicked' }
           ]
         },
         {
-          title: "🌕 Page 4 — 3D Moon Mosaic & Side Popup",
+          title: '👁️ Page 5: Eye Reflection, Book & Final Proposal',
           fields: [
-            { key: "p4SideText", label: "Top/Side Poetic Text" },
-            { key: "p4ZoomPopup", label: "5-Second Zoom Out Popup" },
-            { key: "p4ZoomSub", label: "Zoom Popup Helper Line" },
-            { key: "p4FinalQuote", label: "Zoom-Out Final Reveal Quote", multiline: true },
-            { key: "p4ImagTitle", label: "Imagination Side Popup Question" },
-            { key: "p4ImagYes", label: "Imagination YES Button" },
-            { key: "p4ImagNo", label: "Imagination NO Button" },
-            { key: "p4ImagTease", label: "Imagination Tease Text (when NO clicked)" }
-          ]
-        },
-        {
-          title: "📖 Page 5 — His Imagination & 3D Book",
-          fields: [
-            { key: "p5Caption", label: "Eye Reveal Caption" },
-            { key: "p5MeetBtn", label: "Book Close Button Text" },
-            { key: "bookTitle", label: "Book Front Cover Big Title (Enter for 2 lines)", multiline: true },
-            { key: "bookReplay", label: "Bottom Replay Button" }
-          ]
-        },
-        {
-          title: "💍 Grand Finale — Proposal YES / NO Card",
-          fields: [
-            { key: "propTag", label: "Top Tag Line" },
-            { key: "propTitle", label: "Main Proposal Question" },
-            { key: "propSub", label: "Proposal Subtitle", multiline: true },
-            { key: "propYesBtn", label: "YES Button Text" },
-            { key: "propNoBtn", label: "NO Button Text" },
-            { key: "propYesTag", label: "After YES — Top Tag" },
-            { key: "propYesTitle", label: "After YES — Celebration Heading" },
-            { key: "propYesSub", label: "After YES — Subtitle", multiline: true },
-            { key: "propNoTag", label: "After NO — Top Tag" },
-            { key: "propNoTitle", label: "After NO — Heading" },
-            { key: "propNoSub", label: "After NO — Subtitle", multiline: true },
-            { key: "propReplyPlaceholder", label: "Her Reply Input Placeholder" },
-            { key: "propReplyBtn", label: "Send Reply Button Text" }
+            { key: 'p5Caption', label: 'Eye Scene Caption' },
+            { key: 'p5MeetBtn', label: 'Close Book Button' },
+            { key: 'bookTitle', label: '3D Book Cover Main Title (use new line for 2 lines)', multiline: true },
+            { key: 'bookReplay', label: 'Replay Button Text' },
+            { key: 'propTag', label: 'Proposal Small Top Tag' },
+            { key: 'propTitle', label: 'Proposal Main Question' },
+            { key: 'propSub', label: 'Proposal Subtitle' },
+            { key: 'propYesBtn', label: 'Proposal YES Button' },
+            { key: 'propNoBtn', label: 'Proposal NO Button' },
+            { key: 'propYesTag', label: 'After YES — Top Tag' },
+            { key: 'propYesTitle', label: 'After YES — Heading' },
+            { key: 'propYesSub', label: 'After YES — Subtitle' },
+            { key: 'propNoTag', label: 'After NO — Top Tag' },
+            { key: 'propNoTitle', label: 'After NO — Heading' },
+            { key: 'propNoSub', label: 'After NO — Subtitle' },
+            { key: 'propReplyPlaceholder', label: 'Reply Message Placeholder' },
+            { key: 'propReplyBtn', label: 'Send Reply Button' }
           ]
         }
       ];
 
       function renderAllTextsEditorUI() {
         if (!allTextsEditorContainer) return;
+        const t = Object.assign({}, DEFAULT_TEXTS, state.textsConfig || {});
         allTextsEditorContainer.innerHTML = TEXT_EDITOR_GROUPS.map((grp) => `
           <div class="text-group-card">
             <div class="text-group-title">${grp.title}</div>
-            ${grp.fields.map((f) => {
-              const val = state.textsConfig[f.key] ?? DEFAULT_TEXTS[f.key] ?? '';
-              return `
-                <div class="text-field-row">
-                  <label class="text-field-lbl">${f.label}</label>
-                  ${f.multiline
-                    ? `<textarea class="text-edit-input" rows="2" data-text-key="${f.key}">${escapeHtmlStr(val)}</textarea>`
-                    : `<input type="text" class="text-edit-input" data-text-key="${f.key}" value="${escapeHtmlStr(val)}" />`}
-                </div>`;
-            }).join('')}
+            ${grp.fields.map((f) => `
+              <div class="text-field-row">
+                <label class="text-field-lbl">${f.label}</label>
+                ${f.multiline
+                  ? `<textarea class="text-edit-input" rows="2" data-text-key="${f.key}">${escapeHtmlStr(t[f.key] ?? '')}</textarea>`
+                  : `<input type="text" class="text-edit-input" data-text-key="${f.key}" value="${escapeHtmlStr(t[f.key] ?? '')}" />`
+                }
+              </div>
+            `).join('')}
           </div>
         `).join('');
 
@@ -6248,6 +6252,7 @@
           el.addEventListener('input', () => {
             state.textsConfig[el.dataset.textKey] = el.value;
             applyAllTexts();
+            markAdminDirty();
           });
         });
       }
@@ -6256,127 +6261,76 @@
         state.textsConfig = Object.assign({}, DEFAULT_TEXTS);
         applyAllTexts();
         renderAllTextsEditorUI();
+        markAdminDirty();
         exportStatusMsg.style.color = '#163c8c';
-        exportStatusMsg.textContent = '✓ All texts reset to original defaults.';
+        exportStatusMsg.textContent = '✓ All texts reset to original defaults. Click Save Permanently to keep.';
       });
 
-      document.getElementById('connectCloudConfigBtn').addEventListener('click', async () => {
-        const raw = (cloudConfigInput.value || '').trim();
-        if (!raw) {
-          cloudSetupMsg.style.color = '#dc2626';
-          cloudSetupMsg.textContent = 'Please paste your Cloud Config JSON first.';
-          return;
-        }
-        try {
-          // Support both strict JSON and JS object snippet copied directly from console
-          let parsed = null;
-          try {
-            parsed = JSON.parse(raw);
-          } catch (_) {
-            const match = raw.match(/\{[\s\S]*\}/);
-            if (!match) throw new Error('Invalid config object');
-            const jsonified = match[0]
-              .replace(/([{,]\s*)([a-zA-Z0-9_]+)\s*:/g, '$1"$2":')
-              .replace(/'/g, '"')
-              .replace(/,\s*}/g, '}');
-            parsed = JSON.parse(jsonified);
-          }
-          if (!parsed || !parsed.apiKey || !parsed.projectId) {
-            throw new Error('Config must include apiKey and projectId.');
-          }
-          cloudSetupMsg.style.color = '#2563eb';
-          cloudSetupMsg.textContent = 'Connecting to cloud...';
-          if (window.__cloudSync && window.__cloudSync.connectExternalConfig) {
-            await window.__cloudSync.connectExternalConfig(parsed);
-            cloudSetupMsg.style.color = '#15803d';
-            cloudSetupMsg.textContent = '✓ Connected! Now click "⬇ Export", rename to index.html, and upload to Netlify — Live Save & Tracker will work permanently!';
-          }
-        } catch (err) {
-          cloudSetupMsg.style.color = '#dc2626';
-          cloudSetupMsg.textContent = `Invalid config: ${(err && err.message) || 'Check JSON format'}`;
-        }
-      });
-
-      document.getElementById('clearCloudConfigBtn').addEventListener('click', () => {
-        cloudConfigInput.value = '';
-        cloudSetupMsg.textContent = '';
-        if (window.__cloudSync && window.__cloudSync.setManualConfig) {
-          window.__cloudSync.setManualConfig(null);
-        }
-      });
-
-      // Tab Switching
-      document.querySelectorAll('.modal-tab-btn').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          document.querySelectorAll('.modal-tab-btn').forEach((b) => b.classList.remove('active'));
-          document.querySelectorAll('.tab-panel').forEach((p) => p.classList.remove('active'));
-          btn.classList.add('active');
-          document.getElementById(`tab-${btn.dataset.tab}`).classList.add('active');
-        });
-      });
-
-      function fmtSec(sec) {
-        const s = Math.max(0, Math.floor(sec || 0));
-        return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
-      }
-
-      const PAGE_TITLES = {
-        1: 'Page 1 — Celestial Heart',
-        2: 'Page 2 — Milky Bar & KitKat Gate',
-        3: 'Page 3 — Universe & Eyes',
-        4: 'Page 4 — Moon Mosaic',
-        5: 'Page 5 — His Imagination & Book (Optional)'
+      // Render Per-Page Music Manager Cards (All 5 Pages)
+      const PAGE_MUSIC_LABELS = {
+        1: 'Page 1 — Split Heart & Live Timer',
+        2: 'Page 2 — Secret Gate & Chocolate',
+        3: 'Page 3 — Universe & Floating Eyes',
+        4: 'Page 4 — 3D Moon Mosaic',
+        5: 'Page 5 — Eye Reflection & Finale'
       };
 
       function renderMusicManagerCards() {
+        if (!musicCardsContainer) return;
         musicCardsContainer.innerHTML = '';
         [1, 2, 3, 4, 5].forEach((pNum) => {
-          const cfg = state.pageMusic[pNum];
+          const cfg = state.pageMusic[pNum] || { dataUrl: '', name: '', start: 0, end: 0, duration: 0, volume: 0.75 };
           const hasAudio = !!cfg.dataUrl;
-          const dur = Math.max(1, Number(cfg.duration) || 10);
+          const dur = Math.max(1, Number(cfg.duration) || 30);
+          const start = Math.max(0, Math.min(dur - 0.5, Number(cfg.start) || 0));
+          const end = Number(cfg.end) > start + 0.5 ? Math.min(dur, Number(cfg.end)) : dur;
+          const vol = cfg.volume ?? 0.75;
+
           const card = document.createElement('div');
           card.className = 'modal-section';
-          const statusText = hasAudio ? ('✓ ' + cfg.name.slice(0, 18)) : 'No song';
           card.innerHTML = `
             <div class="music-card-head">
-              <span class="modal-label">${PAGE_TITLES[pNum]}</span>
-              <span class="music-status-tag">${statusText}</span>
+              <span class="modal-label">${PAGE_MUSIC_LABELS[pNum]}</span>
+              <span class="music-status-tag">${hasAudio ? '🎵 Loaded' : 'Silent'}</span>
             </div>
-            <input type="file" accept="audio/*" class="file-input music-file-in" data-page="${pNum}" />
+            <p class="modal-hint">${hasAudio ? escapeHtmlStr(cfg.name || 'Custom audio track') : 'Upload a short MP3/M4A song (under 3 MB recommended for cloud save).'}</p>
+            <input type="file" accept="audio/*" class="file-input music-file-input" />
             <div class="music-trim-box ${hasAudio ? 'has-audio' : ''}">
               <div class="trim-row">
-                <span>Start (${fmtSec(cfg.start)})</span>
-                <input type="range" class="trim-start-range" min="0" max="${dur}" step="0.5" value="${cfg.start}" />
-                <input type="number" class="trim-num-input trim-start-num" min="0" max="${dur}" step="0.5" value="${cfg.start}" />s
+                <span>Start (${fmtSec(start)})</span>
+                <input type="range" class="trim-start-range" min="0" max="${dur}" step="0.5" value="${start}" />
+                <input type="number" class="trim-num-input trim-start-num" min="0" max="${dur}" step="0.5" value="${start}" />
               </div>
               <div class="trim-row">
-                <span>End (${fmtSec(cfg.end || dur)})</span>
-                <input type="range" class="trim-end-range" min="0" max="${dur}" step="0.5" value="${cfg.end || dur}" />
-                <input type="number" class="trim-num-input trim-end-num" min="0" max="${dur}" step="0.5" value="${cfg.end || dur}" />s
+                <span>End (${fmtSec(end)})</span>
+                <input type="range" class="trim-end-range" min="0" max="${dur}" step="0.5" value="${end}" />
+                <input type="number" class="trim-num-input trim-end-num" min="0" max="${dur}" step="0.5" value="${end}" />
               </div>
               <div class="trim-row">
                 <span>Volume</span>
-                <input type="range" class="trim-vol-range" min="0.05" max="1" step="0.05" value="${cfg.volume ?? 0.75}" />
+                <input type="range" class="trim-vol-range" min="0.1" max="1" step="0.05" value="${vol}" />
               </div>
               <div class="music-btn-row">
                 <button type="button" class="btn-mini-play" data-page="${pNum}">▶ Preview Loop</button>
-                <button type="button" class="btn-mini-remove" data-page="${pNum}">Remove</button>
+                <button type="button" class="btn-mini-remove">Remove</button>
               </div>
             </div>
           `;
 
-          card.querySelector('.music-file-in').addEventListener('change', (e) => {
+          card.querySelector('.music-file-input').addEventListener('change', (e) => {
             const file = (e.target.files || [])[0];
             if (!file) return;
-            exportStatusMsg.textContent = `Loading ${file.name}...`;
+            exportStatusMsg.style.color = '#2563eb';
+            exportStatusMsg.textContent = `Loading "${file.name}" for Page ${pNum}...`;
             const reader = new FileReader();
-            reader.onload = () => {
-              const dataUrl = reader.result;
+            reader.onload = (ev) => {
+              const dataUrl = ev.target.result;
               const tmp = new Audio(dataUrl);
               tmp.addEventListener('loadedmetadata', () => {
                 const d = Math.round(tmp.duration * 2) / 2 || 30;
                 state.pageMusic[pNum] = { dataUrl, name: file.name, start: 0, end: d, duration: d, volume: 0.75 };
                 renderMusicManagerCards();
+                markAdminDirty();
                 exportStatusMsg.textContent = `✓ Loaded "${file.name}" (${fmtSec(d)}) for Page ${pNum}.`;
               }, { once: true });
             };
@@ -6392,35 +6346,127 @@
             cfg.start = val; startR.value = val; startN.value = val;
             if (cfg.end <= val + 0.5) { cfg.end = Math.min(dur, val + 1); endR.value = cfg.end; endN.value = cfg.end; }
             card.querySelectorAll('.trim-row span')[0].textContent = `Start (${fmtSec(cfg.start)})`;
+            markAdminDirty();
           };
           const syncEnd = (v) => {
             const val = Math.max(cfg.start + 0.5, Math.min(dur, Number(v) || dur));
             cfg.end = val; endR.value = val; endN.value = val;
             card.querySelectorAll('.trim-row span')[1].textContent = `End (${fmtSec(cfg.end)})`;
+            markAdminDirty();
           };
 
           startR.addEventListener('input', (e) => syncStart(e.target.value));
           startN.addEventListener('change', (e) => syncStart(e.target.value));
           endR.addEventListener('input', (e) => syncEnd(e.target.value));
           endN.addEventListener('change', (e) => syncEnd(e.target.value));
-          volR.addEventListener('input', (e) => { cfg.volume = Number(e.target.value); });
+          volR.addEventListener('input', (e) => { cfg.volume = Number(e.target.value); markAdminDirty(); });
 
           card.querySelector('.btn-mini-play').addEventListener('click', () => audioManager.togglePreview(pNum));
           card.querySelector('.btn-mini-remove').addEventListener('click', () => {
             audioManager.stopPreview();
-            state.pageMusic[pNum] = { dataUrl: "", name: "", start: 0, end: 0, duration: 0, volume: 0.75 };
+            state.pageMusic[pNum] = { dataUrl: '', name: '', start: 0, end: 0, duration: 0, volume: 0.75 };
             renderMusicManagerCards();
+            markAdminDirty();
           });
 
           musicCardsContainer.appendChild(card);
         });
       }
 
+      // Render Live Visitor & Proposal Tracker Tab
+      function renderTrackerTab() {
+        if (!trackerSessionsList) return;
+        const list = Array.isArray(allTrackedSessions) ? allTrackedSessions : [];
+        const total = list.length;
+        const maxPageReached = list.reduce((m, s) => Math.max(m, Number(s.maxPage) || 1), 1);
+        const answeredSession = list.find((s) => s.proposalAnswer === 'YES' || s.proposalAnswer === 'NO');
+
+        trTotalVisits.textContent = String(total);
+        trMaxPage.textContent = `Page ${maxPageReached}/5`;
+
+        trackerHeroBox.classList.remove('answered-yes', 'answered-no');
+        if (answeredSession && answeredSession.proposalAnswer === 'YES') {
+          trackerHeroBox.classList.add('answered-yes');
+          trackerHeroTitle.textContent = '💍 SHE SAID YES! 🤍💙';
+          trackerHeroSub.textContent = answeredSession.proposalNote
+            ? `Message: "${answeredSession.proposalNote}" • ${fmtClock(answeredSession.updatedAt)}`
+            : `Accepted at ${fmtClock(answeredSession.updatedAt)}`;
+          trProposalStat.textContent = 'YES 💍';
+          if (trackerTabBtn && !trackerTabBtn.querySelector('.tab-dot')) {
+            trackerTabBtn.insertAdjacentHTML('beforeend', '<span class="tab-dot"></span>');
+          }
+        } else if (answeredSession && answeredSession.proposalAnswer === 'NO') {
+          trackerHeroBox.classList.add('answered-no');
+          trackerHeroTitle.textContent = '💔 Answer: NO';
+          trackerHeroSub.textContent = answeredSession.proposalNote
+            ? `Message: "${answeredSession.proposalNote}" • ${fmtClock(answeredSession.updatedAt)}`
+            : `Answered at ${fmtClock(answeredSession.updatedAt)}`;
+          trProposalStat.textContent = 'NO';
+        } else {
+          trackerHeroTitle.textContent = '⏳ Waiting for her answer...';
+          trackerHeroSub.textContent = 'Site kholte hi har page ki live khabar aur YES/NO answer yahan dikhega.';
+          trProposalStat.textContent = 'Pending';
+        }
+
+        if (!list.length) {
+          trackerSessionsList.innerHTML = '<p class="modal-hint" style="text-align:center; padding:16px 0;">No visits recorded yet.</p>';
+          return;
+        }
+
+        trackerSessionsList.innerHTML = list.map((s) => {
+          const ansPill = s.proposalAnswer === 'YES'
+            ? '<span class="tracker-pill yes">💍 YES</span>'
+            : (s.proposalAnswer === 'NO' ? '<span class="tracker-pill no">💔 NO</span>' : '');
+          const adminPill = s.isAdmin ? '<span class="tracker-pill admin">🔐 Admin</span>' : '';
+          const evs = Array.isArray(s.events) ? s.events.slice(-15).reverse() : [];
+          return `
+            <div class="tracker-session-card">
+              <div class="tracker-session-head">
+                <span style="font-size:12px; font-weight:700; color:#0f2347;">${escapeHtmlStr(s.device || 'Visitor')} • ${fmtClock(s.startedAt)}</span>
+                <div style="display:flex; gap:5px; flex-wrap:wrap;">
+                  <span class="tracker-pill">Page ${Number(s.maxPage) || 1}/5</span>
+                  ${ansPill}${adminPill}
+                </div>
+              </div>
+              <ul class="tracker-events-list">
+                ${evs.map((ev) => `
+                  <li class="tracker-event-item">
+                    <span class="tracker-ev-time">${fmtClock(ev.time)}</span>
+                    <span>${escapeHtmlStr(ev.label)}</span>
+                  </li>
+                `).join('')}
+              </ul>
+              ${s.proposalNote ? `<div class="tracker-reply-quote">💌 "${escapeHtmlStr(s.proposalNote)}"</div>` : ''}
+            </div>
+          `;
+        }).join('');
+      }
+
+      clearTrackerLogsBtn.addEventListener('click', async () => {
+        if (!clearLogsArmed) {
+          clearLogsArmed = true;
+          clearTrackerLogsBtn.textContent = 'Tap again to Clear';
+          clearLogsArmTimer = setTimeout(() => {
+            clearLogsArmed = false;
+            clearTrackerLogsBtn.textContent = 'Clear Logs';
+          }, 3000);
+          return;
+        }
+        clearTimeout(clearLogsArmTimer);
+        clearLogsArmed = false;
+        clearTrackerLogsBtn.textContent = 'Clear Logs';
+        if (window.__cloudSync && window.__cloudSync.isReady()) {
+          await window.__cloudSync.clearActivityLogs().catch(() => {});
+        }
+        allTrackedSessions = [];
+        renderTrackerTab();
+      });
+
       // Details Tab Binding
       adminPassConfigInput.value = state.adminPassword;
       adminPassConfigInput.addEventListener('input', () => {
         const val = (adminPassConfigInput.value || '').trim();
-        if (val) state.adminPassword = val;
+        if (val) { state.adminPassword = val; markAdminDirty(); }
       });
 
       leftHeartNameInput.value = state.namesConfig.left;
@@ -6431,12 +6477,14 @@
         state.namesConfig.left = (leftHeartNameInput.value || '').trim() || 'V';
         state.namesConfig.right = (rightHeartNameInput.value || '').trim() || 'K';
         applyHeartAndBookNames();
+        markAdminDirty();
       };
       leftHeartNameInput.addEventListener('input', syncHeartNames);
       rightHeartNameInput.addEventListener('input', syncHeartNames);
       bookCoverTextInput.addEventListener('input', () => {
         state.namesConfig.bookSub = (bookCoverTextInput.value || '').trim() || `${state.namesConfig.left} ♥ ${state.namesConfig.right} • Written in the Moon & Stars`;
         applyHeartAndBookNames();
+        markAdminDirty();
       });
 
       firstMetDateInput.value = state.firstMetDate;
@@ -6444,19 +6492,20 @@
         if (firstMetDateInput.value) {
           state.firstMetDate = firstMetDateInput.value;
           updateRelationshipTimer();
+          markAdminDirty();
         }
       });
 
       passwordsConfigInput.value = state.acceptedPasswords.join(', ');
       passwordsConfigInput.addEventListener('input', () => {
         const list = passwordsConfigInput.value.split(',').map((s) => s.trim()).filter(Boolean);
-        if (list.length) state.acceptedPasswords = list;
+        if (list.length) { state.acceptedPasswords = list; markAdminDirty(); }
       });
 
       eyeLinesInput.value = state.eyeOneLiners.join('\n');
       eyeLinesInput.addEventListener('input', () => {
         const lines = eyeLinesInput.value.split('\n').map((s) => s.trim()).filter(Boolean);
-        if (lines.length) state.eyeOneLiners = lines;
+        if (lines.length) { state.eyeOneLiners = lines; markAdminDirty(); }
       });
 
       // Mosaic Detail Pills
@@ -6466,139 +6515,37 @@
           btn.classList.add('active');
           state.mosaicDetail = btn.dataset.detail;
           if (state.currentPage === 4) buildWebGL3DMoonMosaic();
+          markAdminDirty();
         });
       });
 
-      // Image Compression, 90° Rotation & Floating Eye Thumbnails
-      function compressImageFile(file, maxDim, quality = 0.84) {
-        return new Promise((resolve, reject) => {
-          const reader = new FileReader();
-          reader.onload = () => {
-            const img = new Image();
-            img.onload = () => {
-              let w = img.naturalWidth, h = img.naturalHeight;
-              if (w > maxDim || h > maxDim) {
-                const s = maxDim / Math.max(w, h);
-                w = Math.round(w * s);
-                h = Math.round(h * s);
-              }
-              const c = document.createElement('canvas');
-              c.width = w; c.height = h;
-              c.getContext('2d').drawImage(img, 0, 0, w, h);
-              resolve(c.toDataURL('image/jpeg', quality));
-            };
-            img.onerror = reject;
-            img.src = reader.result;
-          };
-          reader.onerror = reject;
-          reader.readAsDataURL(file);
-        });
-      }
-
-      function rotateDataUrl90(dataUrl) {
-        return new Promise((resolve) => {
-          const img = new Image();
-          img.onload = () => {
-            const c = document.createElement('canvas');
-            c.width = img.naturalHeight; c.height = img.naturalWidth;
-            const ctx = c.getContext('2d');
-            ctx.translate(c.width / 2, c.height / 2);
-            ctx.rotate(Math.PI / 2);
-            ctx.drawImage(img, -img.naturalWidth / 2, -img.naturalHeight / 2);
-            resolve(c.toDataURL('image/jpeg', 0.86));
-          };
-          img.src = dataUrl;
-        });
-      }
-
-      function renderEyeThumbs() {
-        eyeThumbsContainer.innerHTML = '';
-        state.customEyeDataUrls.forEach((url, idx) => {
-          const wrap = document.createElement('div');
-          wrap.className = 'thumb-item';
-          wrap.innerHTML = `<img src="${url}" alt="Eye" /><button type="button" class="thumb-rot" title="Rotate 90°">↻</button><button type="button" class="thumb-del" title="Remove">✕</button>`;
-          wrap.querySelector('.thumb-rot').addEventListener('click', async () => {
-            state.customEyeDataUrls[idx] = await rotateDataUrl90(state.customEyeDataUrls[idx]);
-            renderEyeThumbs();
-          });
-          wrap.querySelector('.thumb-del').addEventListener('click', () => {
-            state.customEyeDataUrls.splice(idx, 1);
-            renderEyeThumbs();
-          });
-          eyeThumbsContainer.appendChild(wrap);
-        });
-      }
-
-      function openAdminPanel() {
-        customizeModal.classList.add('open');
-        exportStatusMsg.textContent = '';
-        adminPassConfigInput.value = state.adminPassword;
-        leftHeartNameInput.value = state.namesConfig.left;
-        rightHeartNameInput.value = state.namesConfig.right;
-        bookCoverTextInput.value = state.namesConfig.bookSub;
-        firstMetDateInput.value = state.firstMetDate;
-        passwordsConfigInput.value = state.acceptedPasswords.join(', ');
-        eyeLinesInput.value = state.eyeOneLiners.join('\n');
-        document.querySelectorAll('.detail-pill').forEach((b) => {
-          b.classList.toggle('active', b.dataset.detail === state.mosaicDetail);
-        });
-        if (state.customFaceDataUrl) {
-          facePreviewImg.src = state.customFaceDataUrl;
-          facePreviewContainer.style.display = 'flex';
-        } else {
-          facePreviewContainer.style.display = 'none';
+      // Manual Cloud Config Connect & Clear Buttons (Settings Tab)
+      document.getElementById('connectCloudConfigBtn').addEventListener('click', async () => {
+        const raw = (cloudConfigInput.value || '').trim();
+        if (!raw) {
+          cloudSetupMsg.style.color = '#dc2626';
+          cloudSetupMsg.textContent = 'Please paste your Cloud Config JSON first.';
+          return;
         }
-        if (state.herInEyeDataUrl) {
-          herInEyePreviewImg.src = state.herInEyeDataUrl;
-          herInEyePreviewWrap.style.display = 'flex';
-        } else {
-          herInEyePreviewWrap.style.display = 'none';
+        try {
+          const parsed = JSON.parse(raw);
+          if (!parsed.apiKey || !parsed.projectId) throw new Error('Missing apiKey or projectId');
+          cloudSetupMsg.style.color = '#2563eb';
+          cloudSetupMsg.textContent = 'Connecting to Firebase Cloud...';
+          await window.__cloudSync.connectManualConfig(parsed);
+          cloudSetupMsg.style.color = '#15803d';
+          cloudSetupMsg.textContent = '✓ Connected! Now click ⬇ Export and upload index.html to Netlify.';
+        } catch (err) {
+          cloudSetupMsg.style.color = '#dc2626';
+          cloudSetupMsg.textContent = `Invalid config or connection failed: ${(err && err.message) || 'Check JSON format'}`;
         }
-        syncModalPupilInputs();
-        renderEyeThumbs();
-        renderChocolatePickerUI();
-        renderAllTextsEditorUI();
-        renderMusicManagerCards();
-        drawPupilAlignmentPreview();
-        renderTrackerTab();
-        if (window.__cloudSync && window.__cloudSync.getManualConfig) {
-          const mc = window.__cloudSync.getManualConfig();
-          if (mc && !cloudConfigInput.value) cloudConfigInput.value = JSON.stringify(mc, null, 2);
-        }
-      }
-
-      if (openCustomizeBtn) {
-        openCustomizeBtn.addEventListener('click', () => {
-          adminLoginErr.textContent = '';
-          adminLoginInput.value = '';
-          adminLoginModal.classList.add('open');
-          setTimeout(() => adminLoginInput.focus(), 80);
-        });
-      }
-
-      document.getElementById('closeAdminLoginBtn').addEventListener('click', () => {
-        adminLoginModal.classList.remove('open');
       });
 
-      adminLoginForm.addEventListener('submit', (e) => {
-        e.preventDefault();
-        const entered = (adminLoginInput.value || '').trim();
-        const expected = (state.adminPassword || '1234').trim();
-        if (entered === expected) {
-          triggerHaptic([30]);
-          mySessionLog.isAdmin = true;
-          pushSessionToCloud(false);
-          adminLoginModal.classList.remove('open');
-          adminLoginInput.blur();
-          openAdminPanel();
-        } else {
-          triggerHaptic([70, 50, 70]);
-          adminLoginCard.classList.remove('shake');
-          void adminLoginCard.offsetWidth;
-          adminLoginCard.classList.add('shake');
-          adminLoginErr.textContent = 'Galat admin password! Try again.';
-          adminLoginInput.select();
-        }
+      document.getElementById('clearCloudConfigBtn').addEventListener('click', () => {
+        cloudConfigInput.value = '';
+        if (window.__cloudSync && window.__cloudSync.clearManualConfig) window.__cloudSync.clearManualConfig();
+        cloudSetupMsg.style.color = '#475569';
+        cloudSetupMsg.textContent = 'Cleared custom cloud config.';
       });
 
       /* Live Cloud State Bridge (auto-syncs changes for anyone opening this link) */
@@ -6610,10 +6557,14 @@
         img.src = url;
       }
 
-      window.__onCloudStatusChange = (isLive, labelText) => {
+      window.__onCloudStatusChange = (isLive, labelText, detailErr) => {
         if (!cloudStatusBadge) return;
         cloudStatusBadge.classList.toggle('live', !!isLive);
         cloudStatusBadge.textContent = labelText || (isLive ? '🟢 Live Cloud Sync' : '⚪ Offline Mode');
+        if (detailErr && cloudSetupMsg) {
+          cloudSetupMsg.style.color = '#dc2626';
+          cloudSetupMsg.textContent = detailErr;
+        }
         if (isLive) pushSessionToCloud(true);
       };
 
@@ -6624,7 +6575,10 @@
       };
 
       window.__applyCloudState = (payload) => {
-        if (!payload || customizeModal.classList.contains('open')) return;
+        if (!payload) return;
+        if (hasHydratedFromCloud && customizeModal.classList.contains('open') && adminHasUnsavedEdits) return;
+        hasHydratedFromCloud = true;
+
         const s = payload.settings || {};
         if (typeof s.adminPassword === 'string' && s.adminPassword.trim()) state.adminPassword = s.adminPassword.trim();
         if (s.namesConfig) state.namesConfig = Object.assign({ left: 'V', right: 'K', bookSub: 'V ♥ K • Written in the Moon & Stars' }, s.namesConfig);
@@ -6646,17 +6600,32 @@
           loadImageFromDataUrl(payload.facePhoto, (img) => {
             state.customFaceImg = img;
             if (state.currentPage === 4) buildWebGL3DMoonMosaic();
+            if (customizeModal.classList.contains('open')) {
+              if (state.customFaceDataUrl) { facePreviewImg.src = state.customFaceDataUrl; facePreviewContainer.style.display = 'flex'; }
+              else facePreviewContainer.style.display = 'none';
+              drawPupilAlignmentPreview();
+            }
           });
         }
 
         if (typeof payload.myEyePhoto === 'string' && payload.myEyePhoto !== state.myEyeDataUrl) {
           state.myEyeDataUrl = payload.myEyePhoto;
-          loadImageFromDataUrl(payload.myEyePhoto, (img) => { state.myEyeImg = img; });
+          loadImageFromDataUrl(payload.myEyePhoto, (img) => {
+            state.myEyeImg = img;
+            if (customizeModal.classList.contains('open')) drawPupilAlignmentPreview();
+          });
         }
 
         if (typeof payload.herInEyePhoto === 'string' && payload.herInEyePhoto !== state.herInEyeDataUrl) {
           state.herInEyeDataUrl = payload.herInEyePhoto;
-          loadImageFromDataUrl(payload.herInEyePhoto, (img) => { state.herInEyeImg = img; });
+          loadImageFromDataUrl(payload.herInEyePhoto, (img) => {
+            state.herInEyeImg = img;
+            if (customizeModal.classList.contains('open')) {
+              if (state.herInEyeDataUrl) { herInEyePreviewImg.src = state.herInEyeDataUrl; herInEyePreviewWrap.style.display = 'flex'; }
+              else herInEyePreviewWrap.style.display = 'none';
+              drawPupilAlignmentPreview();
+            }
+          });
         }
 
         if (payload.pageMusic) {
@@ -6668,16 +6637,17 @@
           }
         }
 
-        applyHeartAndBookNames();
-        updateRelationshipTimer();
         applyAllTexts();
+        if (customizeModal.classList.contains('open') && !adminHasUnsavedEdits) {
+          syncAdminUIFromState();
+        }
       };
 
       /* Save Permanently to Cloud Storage */
       saveCloudBtn.addEventListener('click', async () => {
         if (!window.__cloudSync || !window.__cloudSync.isReady()) {
           exportStatusMsg.style.color = '#dc2626';
-          exportStatusMsg.textContent = 'Cloud not connected on this host yet — use ⬇ Export or add your cloud config in index.html.';
+          exportStatusMsg.textContent = 'Cloud not connected yet — check Settings tab or internet connection.';
           return;
         }
         try {
@@ -6690,6 +6660,7 @@
             exportStatusMsg.textContent = msg;
           });
 
+          clearAdminDirty();
           applyAllTexts();
           if (state.currentPage === 3) initPage3UniverseAndEyes();
           if (state.currentPage === 4) buildWebGL3DMoonMosaic();
@@ -6697,7 +6668,7 @@
           exportStatusMsg.style.color = '#15803d';
           exportStatusMsg.textContent = result.warning
             ? `✓ Saved Permanently! (${result.warning})`
-            : '✓ Saved Permanently! Ab is link par sabko yahi latest photos dikhengi ✨';
+            : '✓ Saved Permanently! Ab refresh karne par bhi sab data safe rahega ✨';
           triggerHaptic([35, 50, 35]);
         } catch (err) {
           exportStatusMsg.style.color = '#dc2626';
@@ -6705,6 +6676,105 @@
         } finally {
           saveCloudBtn.disabled = false;
         }
+      });
+
+      // 1-Click Export Standalone index.html (with embedded cloud config & current customizations)
+      document.getElementById('downloadFinalBtn').addEventListener('click', () => {
+        try {
+          exportStatusMsg.style.color = '#2563eb';
+          exportStatusMsg.textContent = 'Building standalone index.html...';
+          const safeJson = (obj) => JSON.stringify(obj).replace(/<\/script/gi, '<\\/script');
+
+          const newExportBlock = `/*__EXPORT_CONFIG_START__*/
+      const HIDE_CUSTOMIZER = false;
+      const EMBEDDED_EYE_PHOTOS = ${safeJson(state.customEyeDataUrls)};
+      const EMBEDDED_FACE_PHOTO = ${safeJson(state.customFaceDataUrl)};
+      const EMBEDDED_MY_EYE_PHOTO = ${safeJson(state.myEyeDataUrl)};
+      const EMBEDDED_HER_IN_EYE_PHOTO = ${safeJson(state.herInEyeDataUrl)};
+      const EMBEDDED_PUPIL_CONFIG = ${safeJson(state.pupilConfig)};
+      const EMBEDDED_NAMES_CONFIG = ${safeJson(state.namesConfig)};
+      const EMBEDDED_CHOCOLATES = ${safeJson(state.chocolateConfig)};
+      const EMBEDDED_TEXTS = ${safeJson(state.textsConfig)};
+      const EMBEDDED_ADMIN_PASSWORD = ${safeJson(state.adminPassword)};
+      const EMBEDDED_MOSAIC_DETAIL = ${safeJson(state.mosaicDetail)};
+      const EMBEDDED_PASSWORDS = ${safeJson(state.acceptedPasswords)};
+      const EMBEDDED_FIRST_MET_DATE = ${safeJson(state.firstMetDate)};
+      const EMBEDDED_EYE_LINES = ${safeJson(state.eyeOneLiners)};
+      const EMBEDDED_PAGE_MUSIC = ${safeJson(state.pageMusic)};
+      /*__EXPORT_CONFIG_END__*/`;
+
+          const cloudCfg = window.__cloudSync && window.__cloudSync.getManualConfig ? window.__cloudSync.getManualConfig() : null;
+          const newCloudBlock = `/*__CLOUD_CONFIG_START__*/
+    const EXTERNAL_CLOUD_CONFIG = ${safeJson(cloudCfg)};
+    /*__CLOUD_CONFIG_END__*/`;
+
+          let html = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+          html = html.replace(/\/\*__EXPORT_CONFIG_START__\*\/[\s\S]*?\/\*__EXPORT_CONFIG_END__\*\//, () => newExportBlock);
+          html = html.replace(/\/\*__CLOUD_CONFIG_START__\*\/[\s\S]*?\/\*__CLOUD_CONFIG_END__\*\//, () => newCloudBlock);
+
+          // Reset runtime modal/overlay classes so exported index.html opens cleanly on Page 1
+          html = html
+            .replace(/id="customizeModal"\s+class="modal-backdrop open"/, 'id="customizeModal" class="modal-backdrop"')
+            .replace(/id="adminLoginModal"\s+class="modal-backdrop open"/, 'id="adminLoginModal" class="modal-backdrop"')
+            .replace(/id="soundIntroOverlay"\s+class="dismissed"/, 'id="soundIntroOverlay"')
+            .replace(/id="page1"\s+class="page-layer hidden-page"/, 'id="page1" class="page-layer"');
+
+          const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'index.html';
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 1500);
+
+          exportStatusMsg.style.color = '#15803d';
+          exportStatusMsg.textContent = '✓ Downloaded index.html! Upload this file directly to Netlify.';
+        } catch (err) {
+          exportStatusMsg.style.color = '#dc2626';
+          exportStatusMsg.textContent = `Export failed: ${(err && err.message) || 'Try again.'}`;
+        }
+      });
+
+      // Photo Uploads inside Admin Panel
+      document.getElementById('eyeUploadInput').addEventListener('change', async (e) => {
+        const files = Array.from(e.target.files || []).slice(0, 8);
+        if (!files.length) return;
+        exportStatusMsg.style.color = '#2563eb';
+        exportStatusMsg.textContent = 'Processing eye photos...';
+        for (const file of files) {
+          if (state.customEyeDataUrls.length >= 8) break;
+          state.customEyeDataUrls.push(await compressImageFile(file, 440, 0.84));
+        }
+        renderEyeThumbs();
+        markAdminDirty();
+        exportStatusMsg.textContent = `✓ ${state.customEyeDataUrls.length} eye photo(s) ready! Click Save Permanently.`;
+        e.target.value = '';
+      });
+
+      document.getElementById('faceUploadInput').addEventListener('change', async (e) => {
+        const file = (e.target.files || [])[0];
+        if (!file) return;
+        exportStatusMsg.style.color = '#2563eb';
+        exportStatusMsg.textContent = 'Processing portrait...';
+        const dataUrl = await compressImageFile(file, 700, 0.86);
+        state.customFaceDataUrl = dataUrl;
+        const img = new Image();
+        img.onload = () => {
+          state.customFaceImg = img;
+          facePreviewImg.src = dataUrl; facePreviewContainer.style.display = 'flex';
+          markAdminDirty();
+          exportStatusMsg.textContent = '✓ Portrait ready! Click Save Permanently.';
+        };
+        img.src = dataUrl;
+        e.target.value = '';
+      });
+
+      document.getElementById('removeFaceBtn').addEventListener('click', () => {
+        state.customFaceDataUrl = ''; state.customFaceImg = null;
+        facePreviewContainer.style.display = 'none';
+        markAdminDirty();
       });
 
       // Page 5 "His Imagination" Customizer Controls & Live Pupil Alignment Preview
@@ -6757,6 +6827,7 @@
         state.pupilConfig.r = Number(rPct.toFixed(2));
         if (pupilRVal) pupilRVal.textContent = `${rPct.toFixed(1)}%`;
         drawPupilAlignmentPreview();
+        markAdminDirty();
       };
       pupilXSlider.addEventListener('input', syncPupilSliders);
       pupilYSlider.addEventListener('input', syncPupilSliders);
@@ -6765,6 +6836,7 @@
       document.getElementById('myEyeUploadInput').addEventListener('change', async (e) => {
         const file = (e.target.files || [])[0];
         if (!file) return;
+        exportStatusMsg.style.color = '#2563eb';
         exportStatusMsg.textContent = 'Processing your photo in HD...';
         const dataUrl = await compressImageFile(file, 1600, 0.88);
         state.myEyeDataUrl = dataUrl;
@@ -6772,7 +6844,8 @@
         img.onload = () => {
           state.myEyeImg = img;
           drawPupilAlignmentPreview();
-          exportStatusMsg.textContent = '✓ Photo ready! Tap "🎯 Open Zoom & Lens Editor" to place the tiny lens on your eyeball.';
+          markAdminDirty();
+          exportStatusMsg.textContent = '✓ Photo ready! Tap "🎯 Open Zoom & Lens Editor" or click Save Permanently.';
         };
         img.src = dataUrl;
         e.target.value = '';
@@ -6782,7 +6855,7 @@
         if (!state.myEyeDataUrl) return;
         state.myEyeDataUrl = await rotateDataUrl90(state.myEyeDataUrl);
         const img = new Image();
-        img.onload = () => { state.myEyeImg = img; drawPupilAlignmentPreview(); };
+        img.onload = () => { state.myEyeImg = img; drawPupilAlignmentPreview(); markAdminDirty(); };
         img.src = state.myEyeDataUrl;
       });
 
@@ -6791,11 +6864,13 @@
         state.pupilConfig = { x: 50, y: 50, r: 22, targetZoom: 0, herAngle: 0 };
         syncModalPupilInputs();
         drawPupilAlignmentPreview();
+        markAdminDirty();
       });
 
       document.getElementById('herInEyeUploadInput').addEventListener('change', async (e) => {
         const file = (e.target.files || [])[0];
         if (!file) return;
+        exportStatusMsg.style.color = '#2563eb';
         exportStatusMsg.textContent = 'Processing her reflection photo...';
         const dataUrl = await compressImageFile(file, 1080, 0.88);
         state.herInEyeDataUrl = dataUrl;
@@ -6804,7 +6879,8 @@
           state.herInEyeImg = img;
           herInEyePreviewImg.src = dataUrl; herInEyePreviewWrap.style.display = 'flex';
           drawPupilAlignmentPreview();
-          exportStatusMsg.textContent = '✓ Her photo inside your eye is ready!';
+          markAdminDirty();
+          exportStatusMsg.textContent = '✓ Her photo inside your eye is ready! Click Save Permanently.';
         };
         img.src = dataUrl;
         e.target.value = '';
@@ -6814,7 +6890,7 @@
         if (!state.herInEyeDataUrl) return;
         state.herInEyeDataUrl = await rotateDataUrl90(state.herInEyeDataUrl);
         const img = new Image();
-        img.onload = () => { state.herInEyeImg = img; herInEyePreviewImg.src = state.herInEyeDataUrl; drawPupilAlignmentPreview(); };
+        img.onload = () => { state.herInEyeImg = img; herInEyePreviewImg.src = state.herInEyeDataUrl; drawPupilAlignmentPreview(); markAdminDirty(); };
         img.src = state.herInEyeDataUrl;
       });
 
@@ -6822,6 +6898,95 @@
         state.herInEyeDataUrl = ''; state.herInEyeImg = null;
         herInEyePreviewWrap.style.display = 'none';
         drawPupilAlignmentPreview();
+        markAdminDirty();
+      });
+
+      function syncAdminUIFromState() {
+        adminPassConfigInput.value = state.adminPassword;
+        leftHeartNameInput.value = state.namesConfig.left;
+        rightHeartNameInput.value = state.namesConfig.right;
+        bookCoverTextInput.value = state.namesConfig.bookSub;
+        firstMetDateInput.value = state.firstMetDate;
+        passwordsConfigInput.value = state.acceptedPasswords.join(', ');
+        eyeLinesInput.value = state.eyeOneLiners.join('\n');
+        document.querySelectorAll('.detail-pill').forEach((b) => {
+          b.classList.toggle('active', b.dataset.detail === state.mosaicDetail);
+        });
+        if (state.customFaceDataUrl) {
+          facePreviewImg.src = state.customFaceDataUrl;
+          facePreviewContainer.style.display = 'flex';
+        } else {
+          facePreviewContainer.style.display = 'none';
+        }
+        if (state.herInEyeDataUrl) {
+          herInEyePreviewImg.src = state.herInEyeDataUrl;
+          herInEyePreviewWrap.style.display = 'flex';
+        } else {
+          herInEyePreviewWrap.style.display = 'none';
+        }
+        syncModalPupilInputs();
+        renderEyeThumbs();
+        renderChocolatePickerUI();
+        renderAllTextsEditorUI();
+        renderMusicManagerCards();
+        drawPupilAlignmentPreview();
+        renderTrackerTab();
+      }
+
+      function openAdminPanel() {
+        customizeModal.classList.add('open');
+        closeWarningArmed = false;
+        exportStatusMsg.textContent = '';
+        syncAdminUIFromState();
+        if (window.__cloudSync && window.__cloudSync.getManualConfig) {
+          const mc = window.__cloudSync.getManualConfig();
+          if (mc && !cloudConfigInput.value) cloudConfigInput.value = JSON.stringify(mc, null, 2);
+        }
+      }
+
+      const closeModal = () => {
+        if (adminHasUnsavedEdits && !closeWarningArmed) {
+          closeWarningArmed = true;
+          exportStatusMsg.style.color = '#d97706';
+          exportStatusMsg.textContent = '⚠ Unsaved changes! Click "☁️ Save Permanently" first, or tap Close again to close without saving.';
+          return;
+        }
+        closeWarningArmed = false;
+        audioManager.stopPreview();
+        customizeModal.classList.remove('open');
+        if (state.soundEnabled && state.audioUnlocked) audioManager.playPage(state.currentPage);
+      };
+      document.getElementById('closeCustomizeBtn').addEventListener('click', closeModal);
+      document.getElementById('savePreviewBtn').addEventListener('click', closeModal);
+
+      // Admin Login Gate
+      if (openCustomizeBtn) {
+        openCustomizeBtn.addEventListener('click', () => {
+          adminLoginInput.value = '';
+          adminLoginErr.textContent = '';
+          adminLoginModal.classList.add('open');
+          setTimeout(() => adminLoginInput.focus(), 80);
+        });
+      }
+
+      document.getElementById('closeAdminLoginBtn').addEventListener('click', () => {
+        adminLoginModal.classList.remove('open');
+      });
+
+      adminLoginForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const entered = (adminLoginInput.value || '').trim();
+        const expected = (state.adminPassword || '1234').trim();
+        if (entered === expected) {
+          adminLoginModal.classList.remove('open');
+          trackActivity(state.currentPage, '🔐 Logged into Admin Panel', { isAdmin: true });
+          openAdminPanel();
+        } else {
+          adminLoginErr.textContent = 'Incorrect admin password.';
+          adminLoginCard.classList.remove('shake'); void adminLoginCard.offsetWidth;
+          adminLoginCard.classList.add('shake');
+          triggerHaptic([60, 40, 60]);
+        }
       });
 
       /* ===================================================================
@@ -6842,36 +7007,37 @@
       const edFilmZoomVal = document.getElementById('edFilmZoomVal');
       const edTestZoomBtn = document.getElementById('edTestZoomBtn');
 
-      const ED_MIN_ZOOM = 1.0, ED_MAX_ZOOM = 75.0;
+      const ED_MIN_ZOOM = 1.0, ED_MAX_ZOOM = 95.0;
       const FILM_MIN_ZOOM = 1.5, FILM_MAX_ZOOM = 120.0;
-      let edMode = 'lens', edShowRing = true, edZoom = 1.0, edPanX = 0, edPanY = 0;
-      let edTestingRaf = null, edTesting = false;
+      let edZoom = 1.0, edPanX = 0, edPanY = 0, edMode = 'lens', edShowRing = true;
+      let edTesting = false, edTestingRaf = null;
 
-      function edZoomToSlider(z) {
-        const c = Math.max(ED_MIN_ZOOM, Math.min(ED_MAX_ZOOM, z));
-        return (Math.log(c / ED_MIN_ZOOM) / Math.log(ED_MAX_ZOOM / ED_MIN_ZOOM)) * 100;
-      }
       function edSliderToZoom(s) {
         const t = Math.max(0, Math.min(100, Number(s) || 0)) / 100;
         return ED_MIN_ZOOM * Math.pow(ED_MAX_ZOOM / ED_MIN_ZOOM, t);
       }
-      function filmZoomToSlider(z) {
-        const c = Math.max(FILM_MIN_ZOOM, Math.min(FILM_MAX_ZOOM, z));
-        return (Math.log(c / FILM_MIN_ZOOM) / Math.log(FILM_MAX_ZOOM / FILM_MIN_ZOOM)) * 100;
+
+      function edZoomToSlider(z) {
+        const clamped = Math.max(ED_MIN_ZOOM, Math.min(ED_MAX_ZOOM, z));
+        return (Math.log(clamped / ED_MIN_ZOOM) / Math.log(ED_MAX_ZOOM / ED_MIN_ZOOM)) * 100;
       }
+
       function filmSliderToZoom(s) {
         const t = Math.max(0, Math.min(100, Number(s) || 0)) / 100;
         return FILM_MIN_ZOOM * Math.pow(FILM_MAX_ZOOM / FILM_MIN_ZOOM, t);
       }
 
+      function filmZoomToSlider(z) {
+        const clamped = Math.max(FILM_MIN_ZOOM, Math.min(FILM_MAX_ZOOM, z));
+        return (Math.log(clamped / FILM_MIN_ZOOM) / Math.log(FILM_MAX_ZOOM / FILM_MIN_ZOOM)) * 100;
+      }
+
       function resizeEyeEditorCanvas() {
         const rect = eyeEditorCanvas.getBoundingClientRect();
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        const w = Math.max(100, Math.floor(rect.width)), h = Math.max(100, Math.floor(rect.height));
-        eyeEditorCanvas.width = Math.floor(w * dpr);
-        eyeEditorCanvas.height = Math.floor(h * dpr);
+        eyeEditorCanvas.width = Math.max(10, Math.floor(rect.width * dpr));
+        eyeEditorCanvas.height = Math.max(10, Math.floor(rect.height * dpr));
         eyeEditorCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        return { w, h };
       }
 
       function syncEditorControlsUI() {
@@ -6879,14 +7045,13 @@
         edViewZoomVal.textContent = `${edZoom.toFixed(1)}x`;
         const rPct = Math.max(IRIS_MIN_PCT, Math.min(IRIS_MAX_PCT, Number(state.pupilConfig.r) || 22));
         edIrisSlider.value = irisPctToSlider(rPct).toFixed(1);
-        edIrisVal.textContent = `${rPct.toFixed(2)}%`;
-
-        const customZ = Number(state.pupilConfig.targetZoom) || 0;
-        const autoZ = getP5AutoZoom();
-        if (customZ >= 1.2) {
-          edFilmZoomSlider.value = filmZoomToSlider(customZ).toFixed(1);
-          edFilmZoomVal.textContent = `${customZ.toFixed(1)}x`;
+        edIrisVal.textContent = `${rPct.toFixed(1)}%`;
+        const tz = Number(state.pupilConfig.targetZoom) || 0;
+        if (tz >= 1.2) {
+          edFilmZoomSlider.value = filmZoomToSlider(tz).toFixed(1);
+          edFilmZoomVal.textContent = `${tz.toFixed(1)}x`;
         } else {
+          const autoZ = getP5AutoZoom();
           edFilmZoomSlider.value = filmZoomToSlider(autoZ).toFixed(1);
           edFilmZoomVal.textContent = `Auto (${autoZ.toFixed(0)}x)`;
         }
@@ -6919,7 +7084,6 @@
         drawHerReflectionInLens(eyeEditorCtx, pupilLocalX, pupilLocalY, irisRadius, herSrc, edZoom, idealZoom, 1);
         eyeEditorCtx.restore();
 
-        // Crisp screen-space guide ring & crosshair so even 0.3% tiny iris is easy to see & drag
         if (edShowRing && !edTesting) {
           const sx = w * 0.5 + edPanX + pupilLocalX * edZoom;
           const sy = h * 0.5 + edPanY + pupilLocalY * edZoom;
@@ -6934,7 +7098,6 @@
           eyeEditorCtx.stroke();
           eyeEditorCtx.setLineDash([]);
 
-          // Precision crosshair ticks outside the circle
           const armIn = Math.max(8, sr + 4), armOut = armIn + 10;
           eyeEditorCtx.strokeStyle = 'rgba(255, 248, 238, 0.85)';
           eyeEditorCtx.lineWidth = 1.3;
@@ -6971,7 +7134,6 @@
           edPanX -= (pivotX - (cx + edPanX)) * (ratio - 1);
           edPanY -= (pivotY - (cy + edPanY)) * (ratio - 1);
         } else {
-          // Keep current view center locked on the lens when using slider/buttons
           const eyeSrc = state.myEyeImg || defaultMyEyeCanvas;
           const { fitW, fitH } = getEyeFitMetrics(eyeSrc, rect.width, rect.height, 0.94, 0.9);
           const pupilLocalX = ((state.pupilConfig.x ?? 50) / 100 - 0.5) * fitW;
@@ -7020,6 +7182,7 @@
         eyeEditorOverlay.classList.remove('open');
         syncModalPupilInputs();
         drawPupilAlignmentPreview();
+        markAdminDirty();
       }
 
       document.getElementById('openEyeEditorBtn').addEventListener('click', openEyeEditor);
@@ -7077,7 +7240,6 @@
         syncEditorControlsUI();
       });
 
-      // Live "▶ Test Zoom" preview inside the Editor (1x -> targetZoom -> hold -> 1x)
       edTestZoomBtn.addEventListener('click', () => {
         if (edTesting) { stopEditorZoomTest(); drawEyeEditor(); return; }
         edTesting = true;
@@ -7115,7 +7277,6 @@
         edTestingRaf = requestAnimationFrame(testStep);
       });
 
-      // Editor Pointer / Wheel / Touch Pinch Controls
       eyeEditorCanvas.addEventListener('wheel', (e) => {
         e.preventDefault();
         stopEditorZoomTest();
@@ -7170,141 +7331,39 @@
           const dist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
           if (edPinchDist && edPinchDist > 8) {
             const rect = eyeEditorCanvas.getBoundingClientRect();
-            const px = (e.touches[0].clientX + e.touches[1].clientX) * 0.5 - rect.left;
-            const py = (e.touches[0].clientY + e.touches[1].clientY) * 0.5 - rect.top;
-            setEditorZoom(edZoom * (dist / edPinchDist), px, py);
+            const cx = (e.touches[0].clientX + e.touches[1].clientX) * 0.5 - rect.left;
+            const cy = (e.touches[0].clientY + e.touches[1].clientY) * 0.5 - rect.top;
+            setEditorZoom(edZoom * (dist / edPinchDist), cx, cy);
           }
           edPinchDist = dist;
         }
       }, { passive: false });
       eyeEditorCanvas.addEventListener('touchend', (e) => {
-        if (e.touches.length === 0 && edDragging && edMode === 'pan' && e.changedTouches[0]) {
-          const t = e.changedTouches[0];
-          if (Math.hypot(t.clientX - edDragStartX, t.clientY - edDragStartY) < 10) {
-            placeLensAtScreenPoint(t.clientX, t.clientY);
-          }
-        }
-        if (e.touches.length === 1) {
-          edPinchDist = null; edDragging = true;
-          edPanSX = e.touches[0].clientX - edPanX; edPanSY = e.touches[0].clientY - edPanY;
-        } else { edDragging = false; edPinchDist = null; }
-      });
-
-      const closeModal = () => {
-        audioManager.stopPreview();
-        customizeModal.classList.remove('open');
-        if (state.soundEnabled && state.audioUnlocked) audioManager.playPage(state.currentPage);
-      };
-      document.getElementById('closeCustomizeBtn').addEventListener('click', closeModal);
-      document.getElementById('savePreviewBtn').addEventListener('click', closeModal);
-
-      document.getElementById('eyeUploadInput').addEventListener('change', async (e) => {
-        const files = Array.from(e.target.files || []).slice(0, 8);
-        if (!files.length) return;
-        exportStatusMsg.textContent = 'Processing eye photos...';
-        for (const file of files) {
-          if (state.customEyeDataUrls.length >= 8) break;
-          state.customEyeDataUrls.push(await compressImageFile(file, 440, 0.84));
-        }
-        renderEyeThumbs();
-        exportStatusMsg.textContent = `✓ ${state.customEyeDataUrls.length} eye photo(s) ready!`;
-        e.target.value = '';
-      });
-
-      document.getElementById('faceUploadInput').addEventListener('change', async (e) => {
-        const file = (e.target.files || [])[0];
-        if (!file) return;
-        exportStatusMsg.textContent = 'Processing portrait...';
-        const dataUrl = await compressImageFile(file, 700, 0.86);
-        state.customFaceDataUrl = dataUrl;
-        const img = new Image();
-        img.onload = () => {
-          state.customFaceImg = img;
-          facePreviewImg.src = dataUrl; facePreviewContainer.style.display = 'flex';
-          exportStatusMsg.textContent = '✓ Portrait ready for 3D Moon Mosaic!';
-        };
-        img.src = dataUrl;
-        e.target.value = '';
-      });
-
-      document.getElementById('removeFaceBtn').addEventListener('click', () => {
-        state.customFaceDataUrl = ''; state.customFaceImg = null;
-        facePreviewContainer.style.display = 'none';
-      });
-
-      /* 1-Click Standalone Offline Export */
-      document.getElementById('downloadFinalBtn').addEventListener('click', () => {
-        try {
-          audioManager.stopPreview();
-          exportStatusMsg.textContent = 'Building standalone offline HTML...';
-          const wasIntroDismissed = soundIntroOverlay.classList.contains('dismissed');
-          soundIntroOverlay.classList.remove('dismissed');
-          customizeModal.classList.remove('open');
-          eyeEditorOverlay.classList.remove('open');
-          let html = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
-          if (wasIntroDismissed) soundIntroOverlay.classList.add('dismissed');
-          customizeModal.classList.add('open');
-          const startTag = '/*__EXPORT_CONFIG_' + 'START__*/';
-          const endTag = '/*__EXPORT_CONFIG_' + 'END__*/';
-          const configReplacement = `${startTag}
-      const HIDE_CUSTOMIZER = false;
-      const EMBEDDED_EYE_PHOTOS = ${JSON.stringify(state.customEyeDataUrls)};
-      const EMBEDDED_FACE_PHOTO = ${JSON.stringify(state.customFaceDataUrl)};
-      const EMBEDDED_MY_EYE_PHOTO = ${JSON.stringify(state.myEyeDataUrl)};
-      const EMBEDDED_HER_IN_EYE_PHOTO = ${JSON.stringify(state.herInEyeDataUrl)};
-      const EMBEDDED_PUPIL_CONFIG = ${JSON.stringify(state.pupilConfig)};
-      const EMBEDDED_NAMES_CONFIG = ${JSON.stringify(state.namesConfig)};
-      const EMBEDDED_CHOCOLATES = ${JSON.stringify(state.chocolateConfig)};
-      const EMBEDDED_TEXTS = ${JSON.stringify(state.textsConfig)};
-      const EMBEDDED_ADMIN_PASSWORD = ${JSON.stringify(state.adminPassword)};
-      const EMBEDDED_MOSAIC_DETAIL = ${JSON.stringify(state.mosaicDetail)};
-      const EMBEDDED_PASSWORDS = ${JSON.stringify(state.acceptedPasswords)};
-      const EMBEDDED_FIRST_MET_DATE = ${JSON.stringify(state.firstMetDate)};
-      const EMBEDDED_EYE_LINES = ${JSON.stringify(state.eyeOneLiners)};
-      const EMBEDDED_PAGE_MUSIC = ${JSON.stringify(state.pageMusic)};
-      ${endTag}`;
-
-          html = html.replace(/\/\*__EXPORT_CONFIG_START__\*\/[\s\S]*?\/\*__EXPORT_CONFIG_END__\*\//, () => configReplacement);
-
-          const manualCloud = (window.__cloudSync && window.__cloudSync.getManualConfig) ? window.__cloudSync.getManualConfig() : null;
-          if (manualCloud) {
-            const cStart = '/*__CLOUD_CONFIG_' + 'START__*/';
-            const cEnd = '/*__CLOUD_CONFIG_' + 'END__*/';
-            const cloudReplacement = `${cStart}\n    const EXTERNAL_CLOUD_CONFIG = ${JSON.stringify(manualCloud)};\n    ${cEnd}`;
-            html = html.replace(/\/\*__CLOUD_CONFIG_START__\*\/[\s\S]*?\/\*__CLOUD_CONFIG_END__\*\//, () => cloudReplacement);
-          }
-
-          const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
-          const mb = (blob.size / (1024 * 1024)).toFixed(2);
-          const url = URL.createObjectURL(blob);
-          const a = document.createElement('a');
-          a.href = url; a.download = 'index.html';
-          document.body.appendChild(a); a.click(); document.body.removeChild(a);
-          setTimeout(() => URL.revokeObjectURL(url), 1500);
-          exportStatusMsg.style.color = '#15803d';
-          exportStatusMsg.textContent = manualCloud
-            ? `✓ Downloaded "index.html" (${mb} MB) with Live Cloud + Tracker enabled! Upload directly to Netlify.`
-            : `✓ Downloaded "index.html" (${mb} MB) — ready to host!`;
-        } catch (_) {
-          exportStatusMsg.style.color = '#dc2626';
-          exportStatusMsg.textContent = 'Export failed. Try smaller audio/image files.';
+        if (e.touches.length === 0) {
+          edDragging = false; edPinchDist = null;
         }
       });
 
       /* ===================================================================
-         10. RESIZE & IMMEDIATE BOOT (ZERO BLANK-SCREEN GUARANTEE)
+         10. RESPONSIVE RESIZE & INITIAL BOOT
          =================================================================== */
+      let resizeDebounce = null;
       window.addEventListener('resize', () => {
-        if (theatricalCanvas.style.display === 'block') {
-          theatricalCanvas.width = window.innerWidth;
-          theatricalCanvas.height = window.innerHeight;
-        }
-        if (state.currentPage === 1) initPage1Scene();
-        else if (state.currentPage === 2) { p2LoveCanvas.width = window.innerWidth; p2LoveCanvas.height = window.innerHeight; assignLoveTargets(loveMode); }
-        else if (state.currentPage === 3) { p3UniverseCanvas.width = window.innerWidth; p3UniverseCanvas.height = window.innerHeight; }
-        else if (state.currentPage === 4) { p4BgCanvas.width = window.innerWidth; p4BgCanvas.height = window.innerHeight; p4MoonsGL.resize(); buildWebGL3DMoonMosaic(); }
-        else if (state.currentPage === 5) { resizeP5Canvas(); }
-        if (eyeEditorOverlay.classList.contains('open')) { resizeEyeEditorCanvas(); drawEyeEditor(); }
+        clearTimeout(resizeDebounce);
+        resizeDebounce = setTimeout(() => {
+          if (state.currentPage === 1) initPage1Scene();
+          if (state.currentPage === 2) initPage2LoveGate();
+          if (state.currentPage === 3) initPage3UniverseAndEyes();
+          if (state.currentPage === 4) {
+            p4BgCanvas.width = window.innerWidth; p4BgCanvas.height = window.innerHeight;
+            p4MoonsGL.resize(); buildWebGL3DMoonMosaic();
+          }
+          if (state.currentPage === 5) resizeP5Canvas();
+          if (eyeEditorOverlay.classList.contains('open')) {
+            resizeEyeEditorCanvas();
+            drawEyeEditor();
+          }
+        }, 120);
       });
 
       function boot() {
@@ -7313,6 +7372,7 @@
         animatePage1();
         updateSoundBtnUI();
       }
+
       if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
       else boot();
     })();
@@ -7324,10 +7384,18 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
     import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import { getFirestore, doc, setDoc, deleteDoc, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+    import { getFirestore, doc, setDoc, deleteDoc, collection, getDocs, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
     /*__CLOUD_CONFIG_START__*/
-    const EXTERNAL_CLOUD_CONFIG = null;
+    const EXTERNAL_CLOUD_CONFIG = {
+      "apiKey": "AIzaSyAvOxFHh7xKsIUwYhHN1rCwXyPpgx1bPyw",
+      "authDomain": "lover-gang.firebaseapp.com",
+      "projectId": "lover-gang",
+      "storageBucket": "lover-gang.firebasestorage.app",
+      "messagingSenderId": "157870345223",
+      "appId": "1:157870345223:web:287342c02428b01801eea2",
+      "measurementId": "G-VH8CXZQD3L"
+    };
     /*__CLOUD_CONFIG_END__*/
 
     const appId = typeof __app_id !== 'undefined' ? __app_id : 'celestial-moon-proposal';
@@ -7342,8 +7410,8 @@
 
     const COLLECTION_NAME = 'proposal_site';
     const ACTIVITY_COLLECTION = 'proposal_activity';
-    const CHUNK_SIZE = 420000; // Strictly keeps every document well below the 1MB Firestore limit
-    const MAX_AUDIO_CHUNKS = 10; // ~3.1 MB max per audio track
+    const CHUNK_SIZE = 420000;
+    const MAX_AUDIO_CHUNKS = 10;
 
     let db = null;
     let currentUser = null;
@@ -7353,31 +7421,6 @@
     let unsubSite = null;
     let unsubActivity = null;
     let appCounter = 0;
-
-    function shrinkDataUrlIfNeeded(dataUrl, maxChars = 680000) {
-      return new Promise((resolve) => {
-        if (!dataUrl || dataUrl.length <= maxChars) { resolve(dataUrl || ''); return; }
-        const img = new Image();
-        img.onload = () => {
-          let maxDim = 1100;
-          let quality = 0.78;
-          let out = dataUrl;
-          for (let attempt = 0; attempt < 4 && out.length > maxChars; attempt++) {
-            const scale = Math.min(1, maxDim / Math.max(img.naturalWidth, img.naturalHeight));
-            const c = document.createElement('canvas');
-            c.width = Math.max(1, Math.round(img.naturalWidth * scale));
-            c.height = Math.max(1, Math.round(img.naturalHeight * scale));
-            c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-            out = c.toDataURL('image/jpeg', quality);
-            maxDim = Math.round(maxDim * 0.78);
-            quality = Math.max(0.55, quality - 0.08);
-          }
-          resolve(out);
-        };
-        img.onerror = () => resolve('');
-        img.src = dataUrl;
-      });
-    }
 
     function getSiteColRef() {
       return collection(db, 'artifacts', appId, 'public', 'data', COLLECTION_NAME);
@@ -7395,10 +7438,86 @@
       return doc(db, 'artifacts', appId, 'public', 'data', ACTIVITY_COLLECTION, docId);
     }
 
+    function shrinkDataUrlIfNeeded(dataUrl, maxBytes = 680000) {
+      if (!dataUrl || dataUrl.length <= maxBytes) return Promise.resolve(dataUrl);
+      return new Promise((resolve) => {
+        const img = new Image();
+        img.onload = () => {
+          let w = img.naturalWidth || img.width;
+          let h = img.naturalHeight || img.height;
+          let quality = 0.8;
+          let out = dataUrl;
+          for (let step = 0; step < 6 && out.length > maxBytes; step++) {
+            w = Math.max(240, Math.round(w * 0.78));
+            h = Math.max(240, Math.round(h * 0.78));
+            quality = Math.max(0.45, quality - 0.08);
+            const c = document.createElement('canvas');
+            c.width = w; c.height = h;
+            c.getContext('2d').drawImage(img, 0, 0, w, h);
+            out = c.toDataURL('image/jpeg', quality);
+          }
+          resolve(out);
+        };
+        img.onerror = () => resolve(dataUrl);
+        img.src = dataUrl;
+      });
+    }
+
+    function processSiteSnapshot(snapshot) {
+      if (!currentUser || !snapshot) return;
+      const docsMap = {};
+      knownDocIds = new Set();
+      snapshot.forEach((docSnap) => {
+        knownDocIds.add(docSnap.id);
+        docsMap[docSnap.id] = docSnap.data();
+      });
+
+      if (!docsMap.settings) return;
+      const settings = docsMap.settings;
+
+      const eyePhotos = [];
+      const eyeCount = Number(settings.eyeCount) || 0;
+      for (let i = 0; i < eyeCount; i++) {
+        const d = docsMap[`eye_photo_${i}`];
+        if (d && d.dataUrl) eyePhotos.push(d.dataUrl);
+      }
+
+      const pageMusic = {};
+      const meta = settings.musicMeta || {};
+      [1, 2, 3, 4, 5].forEach((pNum) => {
+        const m = meta[pNum];
+        if (m && m.chunks > 0) {
+          let joined = '';
+          let complete = true;
+          for (let c = 0; c < m.chunks; c++) {
+            const cd = docsMap[`music_${pNum}_c${c}`];
+            if (cd && typeof cd.chunk === 'string') joined += cd.chunk;
+            else { complete = false; break; }
+          }
+          pageMusic[pNum] = complete
+            ? { dataUrl: joined, name: m.name || '', start: m.start || 0, end: m.end || 0, duration: m.duration || 0, volume: m.volume ?? 0.75 }
+            : { dataUrl: '', name: '', start: 0, end: 0, duration: 0, volume: 0.75 };
+        } else {
+          pageMusic[pNum] = { dataUrl: '', name: '', start: 0, end: 0, duration: 0, volume: 0.75 };
+        }
+      });
+
+      if (window.__applyCloudState) {
+        window.__applyCloudState({
+          settings,
+          eyePhotos,
+          facePhoto: settings.hasFace && docsMap.face_photo ? (docsMap.face_photo.dataUrl || '') : '',
+          myEyePhoto: settings.hasMyEye && docsMap.my_eye_photo ? (docsMap.my_eye_photo.dataUrl || '') : '',
+          herInEyePhoto: settings.hasHerInEye && docsMap.her_in_eye_photo ? (docsMap.her_in_eye_photo.dataUrl || '') : '',
+          pageMusic
+        });
+      }
+    }
+
     async function initCloudSync(overrideConfig = null) {
       const cfgToUse = overrideConfig || parsedConfig;
       if (!cfgToUse) {
-        if (window.__onCloudStatusChange) window.__onCloudStatusChange(false, '⚪ Local Mode (Add Cloud in Details)');
+        if (window.__onCloudStatusChange) window.__onCloudStatusChange(false, '⚪ Local Mode (Add Cloud in Settings)');
         return;
       }
       try {
@@ -7410,83 +7529,35 @@
         const auth = getAuth(app);
         db = getFirestore(app);
 
-        // RULE 3: Authenticate FIRST and await before any Firestore operation
+        let cred;
         if (!overrideConfig && typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-          await signInWithCustomToken(auth, __initial_auth_token);
+          cred = await signInWithCustomToken(auth, __initial_auth_token);
         } else {
-          await signInAnonymously(auth);
+          cred = await signInAnonymously(auth);
         }
-        currentUser = auth.currentUser;
-        if (!currentUser) {
-          if (window.__onCloudStatusChange) window.__onCloudStatusChange(false, '⚪ Offline Mode');
-          return;
-        }
-
+        currentUser = cred.user;
         ready = true;
         if (window.__onCloudStatusChange) window.__onCloudStatusChange(true, '🟢 Live Cloud Sync');
 
-        // RULE 1 & RULE 2: Simple collection listener on strict public path with error callback
+        try {
+          const initialSnap = await getDocs(getSiteColRef());
+          processSiteSnapshot(initialSnap);
+        } catch (fetchErr) {
+          console.error('Initial cloud fetch error:', fetchErr);
+        }
+
         unsubSite = onSnapshot(
           getSiteColRef(),
           (snapshot) => {
-            if (!currentUser) return;
-            const docsMap = {};
-            knownDocIds = new Set();
-            snapshot.forEach((docSnap) => {
-              knownDocIds.add(docSnap.id);
-              docsMap[docSnap.id] = docSnap.data();
-            });
-
-            if (!docsMap.settings) return;
-            const settings = docsMap.settings;
-
-            // Reassemble eye photos
-            const eyePhotos = [];
-            const eyeCount = Number(settings.eyeCount) || 0;
-            for (let i = 0; i < eyeCount; i++) {
-              const d = docsMap[`eye_photo_${i}`];
-              if (d && d.dataUrl) eyePhotos.push(d.dataUrl);
-            }
-
-            // Reassemble chunked page music
-            const pageMusic = {};
-            const meta = settings.musicMeta || {};
-            [1, 2, 3, 4, 5].forEach((pNum) => {
-              const m = meta[pNum];
-              if (m && m.chunks > 0) {
-                let joined = '';
-                let complete = true;
-                for (let c = 0; c < m.chunks; c++) {
-                  const cd = docsMap[`music_${pNum}_c${c}`];
-                  if (cd && typeof cd.chunk === 'string') joined += cd.chunk;
-                  else { complete = false; break; }
-                }
-                pageMusic[pNum] = complete
-                  ? { dataUrl: joined, name: m.name || '', start: m.start || 0, end: m.end || 0, duration: m.duration || 0, volume: m.volume ?? 0.75 }
-                  : { dataUrl: '', name: '', start: 0, end: 0, duration: 0, volume: 0.75 };
-              } else {
-                pageMusic[pNum] = { dataUrl: '', name: '', start: 0, end: 0, duration: 0, volume: 0.75 };
-              }
-            });
-
-            if (window.__applyCloudState) {
-              window.__applyCloudState({
-                settings,
-                eyePhotos,
-                facePhoto: settings.hasFace && docsMap.face_photo ? (docsMap.face_photo.dataUrl || '') : '',
-                myEyePhoto: settings.hasMyEye && docsMap.my_eye_photo ? (docsMap.my_eye_photo.dataUrl || '') : '',
-                herInEyePhoto: settings.hasHerInEye && docsMap.her_in_eye_photo ? (docsMap.her_in_eye_photo.dataUrl || '') : '',
-                pageMusic
-              });
-            }
+            processSiteSnapshot(snapshot);
           },
           (err) => {
             console.error('Cloud sync listener error:', err);
-            if (window.__onCloudStatusChange) window.__onCloudStatusChange(false, '⚠ Sync Paused');
+            const msg = err && err.message ? err.message : 'Check Firestore Rules';
+            if (window.__onCloudStatusChange) window.__onCloudStatusChange(false, '⚠ Sync Paused', `Cloud error: ${msg}`);
           }
         );
 
-        // Live Visitor & Proposal Activity Tracker Listener (RULE 1, 2, 3 compliant)
         unsubActivity = onSnapshot(
           getActivityColRef(),
           (snapshot) => {
@@ -7507,44 +7578,41 @@
         );
       } catch (err) {
         console.error('Cloud init failed:', err);
-        if (window.__onCloudStatusChange) window.__onCloudStatusChange(false, '⚪ Offline Mode');
+        ready = false;
+        const errMsg = err && err.code ? `Cloud error (${err.code}): ${err.message}` : 'Cloud init failed';
+        if (window.__onCloudStatusChange) window.__onCloudStatusChange(false, '⚪ Offline Mode', errMsg);
         if (overrideConfig) throw err;
       }
     }
 
     window.__cloudSync = {
-      isReady: () => ready && !!currentUser && !!db,
-      getManualConfig: () => manualExternalConfig,
-      setManualConfig: (cfg) => { manualExternalConfig = cfg; },
+      isReady() {
+        return ready && !!currentUser && !!db;
+      },
 
-      async connectExternalConfig(cfg) {
+      getManualConfig() {
+        return manualExternalConfig || parsedConfig;
+      },
+
+      async connectManualConfig(cfg) {
         manualExternalConfig = cfg;
         parsedConfig = cfg;
         await initCloudSync(cfg);
       },
 
+      clearManualConfig() {
+        manualExternalConfig = null;
+      },
+
       async logSession(sessionObj) {
         if (!currentUser || !db || !sessionObj || !sessionObj.sessionId) return;
-        const safePayload = {
-          sessionId: String(sessionObj.sessionId),
-          device: String(sessionObj.device || '📱 Visitor'),
-          startedAt: Number(sessionObj.startedAt) || Date.now(),
-          updatedAt: Number(sessionObj.updatedAt) || Date.now(),
-          maxPage: Number(sessionObj.maxPage) || 1,
-          lastStep: String(sessionObj.lastStep || ''),
-          proposalAnswer: String(sessionObj.proposalAnswer || ''),
-          proposalNote: String(sessionObj.proposalNote || ''),
-          eyeTapCount: Number(sessionObj.eyeTapCount) || 0,
-          isAdmin: !!sessionObj.isAdmin,
-          events: Array.isArray(sessionObj.events) ? sessionObj.events.slice(-40) : []
-        };
-        await setDoc(getActivityDocRef(safePayload.sessionId), safePayload);
+        await setDoc(getActivityDocRef(sessionObj.sessionId), JSON.parse(JSON.stringify(sessionObj)));
       },
 
       async clearActivityLogs() {
         if (!currentUser || !db) return;
-        for (const docId of knownActivityIds) {
-          try { await deleteDoc(getActivityDocRef(docId)); } catch (_) {}
+        for (const id of knownActivityIds) {
+          try { await deleteDoc(getActivityDocRef(id)); } catch (_) {}
         }
         knownActivityIds = new Set();
       },
@@ -7556,7 +7624,6 @@
 
         const report = (msg) => { if (typeof onProgress === 'function') onProgress(msg); };
 
-        // 1. Save Eye Photos (each in its own <1MB document)
         const eyeUrls = Array.isArray(stateObj.customEyeDataUrls) ? stateObj.customEyeDataUrls.slice(0, 8) : [];
         for (let i = 0; i < eyeUrls.length; i++) {
           report(`Saving eye photo ${i + 1}/${eyeUrls.length}...`);
@@ -7566,7 +7633,6 @@
           writeSet.add(id);
         }
 
-        // 2. Save Main Portrait, My Eye & Her Reflection Photo
         const hasFace = !!stateObj.customFaceDataUrl;
         if (hasFace) {
           report('Saving face portrait...');
@@ -7591,7 +7657,6 @@
           writeSet.add('her_in_eye_photo');
         }
 
-        // 3. Save Page Music in safe 420KB chunks
         const musicMeta = {};
         for (const pNum of [1, 2, 3, 4, 5]) {
           const cfg = stateObj.pageMusic && stateObj.pageMusic[pNum];
@@ -7622,7 +7687,6 @@
           }
         }
 
-        // 4. Save Master Settings Doc (triggers live update for all viewers)
         report('Finalizing live sync...');
         writeSet.add('settings');
         await setDoc(getSiteDocRef('settings'), {
@@ -7643,7 +7707,6 @@
           updatedAt: Date.now()
         });
 
-        // 5. Clean up removed photos/music docs so old files never linger
         for (const oldId of knownDocIds) {
           if (!writeSet.has(oldId)) {
             try { await deleteDoc(getSiteDocRef(oldId)); } catch (_) {}
