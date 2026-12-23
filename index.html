@@ -561,6 +561,10 @@
       animation: packetFloat 3.8s ease-in-out infinite;
     }
 
+    .milky-packet-stage.single-choco {
+      height: clamp(82px, 22vw, 102px);
+    }
+
     .packet-item {
       position: relative;
       width: 100%;
@@ -568,6 +572,10 @@
       display: flex;
       align-items: center;
       justify-content: center;
+    }
+
+    .milky-packet-stage.single-choco .packet-item {
+      height: 100%;
     }
 
     .packet-item.packet-top { transform: rotate(-2.5deg); }
@@ -1430,6 +1438,297 @@
 
     .book-replay-btn.show { opacity: 1; pointer-events: auto; }
 
+    /* ==================== GRAND FINALE: PROPOSAL YES/NO CARD ==================== */
+    #bookClosingStage.ask-proposal .book-3d {
+      transform: translateY(-102px) rotateX(6deg) rotateY(-12deg) scale(0.72);
+    }
+
+    #proposalFinaleWrap {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: calc(74px + var(--sab));
+      z-index: 56;
+      display: flex;
+      justify-content: center;
+      padding: 0 14px;
+      pointer-events: none;
+      opacity: 0;
+      transform: translateY(24px) scale(0.95);
+      transition: opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1), transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    #proposalFinaleWrap.show {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      pointer-events: auto;
+    }
+
+    .proposal-finale-card {
+      width: 100%;
+      max-width: 410px;
+      border-radius: 26px;
+      padding: 20px 18px 18px;
+      text-align: center;
+      background: linear-gradient(150deg, rgba(255, 248, 238, 0.16) 0%, rgba(12, 30, 66, 0.84) 100%);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1.5px solid rgba(253, 230, 138, 0.55);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.72), 0 0 40px rgba(43, 108, 176, 0.42);
+    }
+
+    .proposal-ring-tag {
+      display: inline-block;
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #fde68a;
+      margin-bottom: 6px;
+    }
+
+    .proposal-q-title {
+      font-family: var(--serif);
+      font-size: clamp(23px, 5.8vw, 29px);
+      font-weight: 700;
+      color: var(--cream);
+      line-height: 1.22;
+      text-shadow: 0 2px 14px rgba(43, 108, 176, 0.65);
+    }
+
+    .proposal-q-sub {
+      margin-top: 6px;
+      font-size: 13px;
+      color: rgba(207, 226, 255, 0.88);
+      line-height: 1.4;
+    }
+
+    .proposal-choice-row {
+      display: flex;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .btn-prop-yes {
+      flex: 1.35;
+      min-height: 46px;
+      padding: 11px 16px;
+      border-radius: 999px;
+      border: 1.5px solid #ffffff;
+      background: linear-gradient(135deg, #fff8ee 0%, #dce9fa 50%, #7bb2f8 100%);
+      color: #08152b;
+      font-family: var(--display);
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      cursor: pointer;
+      box-shadow: 0 10px 28px rgba(43, 108, 176, 0.55), 0 0 24px rgba(255, 248, 238, 0.45);
+      transition: transform 0.2s ease;
+    }
+
+    .btn-prop-yes:active { transform: scale(0.96); }
+
+    .btn-prop-no {
+      flex: 0.85;
+      min-height: 46px;
+      padding: 11px 14px;
+      border-radius: 999px;
+      border: 1.2px solid rgba(255, 248, 238, 0.36);
+      background: rgba(8, 18, 38, 0.68);
+      color: rgba(255, 248, 238, 0.88);
+      font-family: var(--display);
+      font-size: 13.5px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      cursor: pointer;
+      transition: transform 0.2s ease;
+    }
+
+    .btn-prop-no:active { transform: scale(0.96); }
+
+    .proposal-reply-box {
+      margin-top: 14px;
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .proposal-reply-box.show { display: flex; }
+
+    .proposal-reply-input {
+      width: 100%;
+      min-height: 42px;
+      padding: 9px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 248, 238, 0.36);
+      background: rgba(4, 8, 20, 0.65);
+      color: var(--cream);
+      font-size: 15px;
+      text-align: center;
+      outline: none;
+    }
+
+    .proposal-reply-btn {
+      min-height: 40px;
+      padding: 9px 18px;
+      border-radius: 999px;
+      border: 1px solid rgba(253, 230, 138, 0.65);
+      background: linear-gradient(135deg, rgba(253, 230, 138, 0.22), rgba(43, 108, 176, 0.45));
+      color: var(--cream);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .proposal-sent-note {
+      font-size: 12.5px;
+      color: #86efac;
+      font-weight: 600;
+      min-height: 16px;
+    }
+
+    /* ==================== ADMIN LIVE TRACKER TAB STYLES ==================== */
+    .tracker-hero {
+      padding: 14px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #0f2347 0%, #163c8c 100%);
+      color: #fff8ee;
+      margin-bottom: 12px;
+      border: 1px solid #8cb8f8;
+    }
+
+    .tracker-hero.answered-yes {
+      background: linear-gradient(135deg, #065f46 0%, #15803d 100%);
+      border-color: #86efac;
+    }
+
+    .tracker-hero.answered-no {
+      background: linear-gradient(135deg, #7f1d1d 0%, #b91c1c 100%);
+      border-color: #fca5a5;
+    }
+
+    .tracker-hero-title {
+      font-family: var(--serif);
+      font-size: 21px;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+
+    .tracker-hero-sub {
+      margin-top: 4px;
+      font-size: 12px;
+      color: rgba(255, 248, 238, 0.88);
+    }
+
+    .tracker-stats-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .tracker-stat-pill {
+      flex: 1;
+      padding: 6px 8px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.14);
+      text-align: center;
+      font-size: 11px;
+    }
+
+    .tracker-stat-pill strong {
+      display: block;
+      font-size: 15px;
+      color: #ffffff;
+    }
+
+    .tracker-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .tracker-session-card {
+      background: #ffffff;
+      border: 1px solid #d5e5fb;
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+
+    .tracker-session-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+      padding-bottom: 7px;
+      border-bottom: 1px dashed #e2ecfa;
+    }
+
+    .tracker-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: #eef4ff;
+      color: #163c8c;
+    }
+
+    .tracker-pill.yes { background: #dcfce7; color: #166534; }
+    .tracker-pill.no { background: #fee2e2; color: #991b1b; }
+    .tracker-pill.admin { background: #fef3c7; color: #92400e; }
+
+    .tracker-events-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 12px;
+      color: #1e293b;
+    }
+
+    .tracker-event-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      line-height: 1.35;
+    }
+
+    .tracker-ev-time {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 10.5px;
+      color: #64748b;
+      white-space: nowrap;
+      margin-top: 1px;
+    }
+
+    .tracker-reply-quote {
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: #f0f9ff;
+      border-left: 3px solid #2563eb;
+      font-size: 12.5px;
+      color: #0f2347;
+      font-style: italic;
+    }
+
+    .tab-dot {
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #22c55e;
+      margin-left: 4px;
+      vertical-align: middle;
+    }
+
     /* Pupil Alignment Mini-Preview in Customizer */
     .pupil-preview-wrap {
       display: flex;
@@ -1829,24 +2128,26 @@
     .modal-sub { font-size: 12.5px; color: rgba(15, 35, 71, 0.74); margin-top: 3px; line-height: 1.4; }
 
     .modal-tabs {
-      display: flex;
-      gap: 6px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 5px;
       margin-top: 12px;
-      padding: 4px;
+      padding: 5px;
       border-radius: 14px;
       background: #e9f1fc;
     }
 
     .modal-tab-btn {
-      flex: 1;
-      min-height: 36px;
+      min-height: 34px;
+      padding: 5px 4px;
       border: none;
       border-radius: 10px;
       background: transparent;
       color: #163c8c;
-      font-size: 12.5px;
+      font-size: 11.5px;
       font-weight: 600;
       cursor: pointer;
+      white-space: nowrap;
       transition: all 0.2s ease;
     }
 
@@ -1855,6 +2156,145 @@
       color: #08152b;
       box-shadow: 0 4px 12px rgba(22, 60, 140, 0.14);
     }
+
+    /* Chocolate Picker & Full Text Editor Styles */
+    .choco-live-preview {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 12px;
+      border-radius: 14px;
+      background: radial-gradient(circle at 50% 45%, #122854 0%, #071226 100%);
+      border: 1.5px solid #8cb8f8;
+      margin-bottom: 12px;
+    }
+
+    .choco-preview-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      width: 100%;
+    }
+
+    .choco-preview-row svg {
+      max-width: 185px;
+      height: auto;
+      filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.5));
+    }
+
+    .choco-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 7px;
+      margin-top: 8px;
+    }
+
+    @media (min-width: 480px) {
+      .choco-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+
+    .choco-option-card {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 9px;
+      border-radius: 12px;
+      border: 1.5px solid #d5e5fb;
+      background: #f8fbff;
+      color: #0f2347;
+      font-size: 11.5px;
+      font-weight: 600;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .choco-option-card:hover { border-color: #8cb8f8; background: #eef5ff; }
+
+    .choco-option-card.selected {
+      border-color: #163c8c;
+      background: linear-gradient(135deg, #163c8c 0%, #2b6cb0 100%);
+      color: #fff8ee;
+      box-shadow: 0 6px 14px rgba(22, 60, 140, 0.28);
+    }
+
+    .choco-swatch {
+      width: 22px;
+      height: 22px;
+      border-radius: 7px;
+      flex-shrink: 0;
+      border: 1.5px solid rgba(255, 255, 255, 0.8);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.22);
+    }
+
+    .choco-opt-meta {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.15;
+      min-width: 0;
+    }
+
+    .choco-opt-name {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .choco-opt-sub {
+      font-size: 9.5px;
+      opacity: 0.75;
+      font-weight: 500;
+      margin-top: 1px;
+    }
+
+    .text-group-card {
+      margin-bottom: 12px;
+      padding: 13px;
+      border-radius: 15px;
+      background: #ffffff;
+      border: 1px solid #d5e5fb;
+    }
+
+    .text-group-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: #163c8c;
+      margin-bottom: 9px;
+      padding-bottom: 6px;
+      border-bottom: 1px dashed #d5e5fb;
+    }
+
+    .text-field-row {
+      margin-bottom: 9px;
+    }
+
+    .text-field-row:last-child { margin-bottom: 0; }
+
+    .text-field-lbl {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      color: #334155;
+      margin-bottom: 3px;
+    }
+
+    .text-edit-input {
+      width: 100%;
+      padding: 8px 11px;
+      border-radius: 10px;
+      border: 1px solid #bfd8fb;
+      font-size: 14px;
+      color: #0f2347;
+      outline: none;
+      font-family: var(--sans);
+      background: #fbfdff;
+    }
+
+    .text-edit-input:focus { border-color: #2b6cb0; background: #ffffff; }
 
     .modal-scroll-body {
       overflow-y: auto;
@@ -1916,14 +2356,13 @@
       padding: 9px 12px;
       border-radius: 10px;
       border: 1px solid #bfd8fb;
-      font-size: 16px; /* Prevents iOS auto-zoom */
+      font-size: 16px;
       color: #0f2347;
       outline: none;
       font-family: var(--sans);
     }
     .modal-textarea { min-height: 120px; resize: vertical; font-size: 13.5px; line-height: 1.45; }
 
-    /* Music Page Card Controls */
     .music-card-head {
       display: flex;
       align-items: center;
@@ -1964,11 +2403,7 @@
       text-align: center;
       color: #0f2347;
     }
-    .music-btn-row {
-      display: flex;
-      gap: 8px;
-      margin-top: 8px;
-    }
+    .music-btn-row { display: flex; gap: 8px; margin-top: 8px; }
     .btn-mini-play {
       flex: 1;
       min-height: 34px;
@@ -2040,8 +2475,8 @@
           <path stroke-linecap="round" stroke-linejoin="round" d="M19.114 5.636a9 9 0 010 12.728M16.463 8.288a5.25 5.25 0 010 7.424M6.75 8.25l4.72-4.72a.75.75 0 011.28.53v15.88a.75.75 0 01-1.28.53l-4.72-4.72H4.51c-.88 0-1.704-.507-1.938-1.354A9.01 9.01 0 012.25 12c0-.83.112-1.633.322-2.396C2.806 8.756 3.63 8.25 4.51 8.25H6.75z" />
         </svg>
       </div>
-      <h1 class="intro-title">Thoda sa sound badha lo 🔊✨</h1>
-      <p class="intro-sub">Turn up your volume a little — something made just for you awaits inside.</p>
+      <h1 id="introTitleEl" class="intro-title">Thoda sa sound badha lo 🔊✨</h1>
+      <p id="introSubEl" class="intro-sub">Turn up your volume a little — something made just for you awaits inside.</p>
       <button id="introReadyBtn" type="button" class="intro-cta-btn">I'm Ready 🤍💙</button>
       <button id="introMuteBtn" type="button" class="intro-mute-link">Continue without sound</button>
     </div>
@@ -2164,142 +2599,19 @@
     <canvas id="p2LoveCanvas" class="full-canvas" style="pointer-events:none;"></canvas>
 
     <div id="devilWarningOverlay" class="devil-warning-overlay">
-      <span class="devil-warning-pill">Wrong name! Try again 😈</span>
+      <span id="devilWarningPill" class="devil-warning-pill">Wrong name! Try again 😈</span>
     </div>
 
     <div id="p2GateWrap" class="p2-gate-wrap">
-      <!-- Animated MyDreem Milky Cube + KitKat Packets -->
-      <div id="milkyPacketStage" class="milky-packet-stage" aria-label="MyDreem Milky Cube and KitKat">
-        <div class="packet-item packet-top">
-          <svg class="packet-half packet-left" viewBox="0 0 360 118" xmlns="http://www.w3.org/2000/svg">
-            <defs>
-              <linearGradient id="packWhiteL" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="#ffffff" /><stop offset="30%" stop-color="#f8fafc" />
-                <stop offset="75%" stop-color="#e8edf5" /><stop offset="100%" stop-color="#cbd5e1" />
-              </linearGradient>
-              <linearGradient id="purpleEndL" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="#5b21b6" /><stop offset="50%" stop-color="#3b0764" /><stop offset="100%" stop-color="#2e1065" />
-              </linearGradient>
-              <clipPath id="clipPackL"><rect x="0" y="0" width="181" height="118" /></clipPath>
-            </defs>
-            <g clip-path="url(#clipPackL)">
-              <path d="M8 18 L18 22 L8 28 L18 34 L8 40 L18 46 L8 52 L18 58 L8 64 L18 70 L8 76 L18 82 L8 88 L18 94 L8 100 L38 100 L38 18 Z" fill="url(#purpleEndL)" />
-              <rect x="34" y="16" width="292" height="86" rx="10" fill="url(#packWhiteL)" stroke="rgba(255,255,255,0.9)" stroke-width="1.2" />
-              <rect x="48" y="34" width="66" height="24" rx="12" fill="#dc2626" />
-              <text x="81" y="50" text-anchor="middle" font-family="Georgia, serif" font-style="italic" font-weight="700" font-size="11.5" fill="#ffffff">MyDreem</text>
-              <text x="166" y="52" text-anchor="middle" font-family="Georgia, serif" font-style="italic" font-weight="700" font-size="23" fill="#4c1d95">Milky</text>
-              <text x="172" y="75" text-anchor="middle" font-family="Georgia, serif" font-style="italic" font-weight="700" font-size="22" fill="#dc2626">Cube</text>
-              <text x="168" y="91" text-anchor="middle" font-family="Georgia, serif" font-style="italic" font-size="9.5" fill="#4c1d95">Milk Mawa Mithai</text>
-              <rect x="36" y="22" width="288" height="10" rx="5" fill="rgba(255,255,255,0.68)" />
-            </g>
-          </svg>
-
-          <svg class="packet-half packet-right" viewBox="0 0 360 118" xmlns="http://www.w3.org/2000/svg">
-            <defs>
-              <linearGradient id="packWhiteR" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="#ffffff" /><stop offset="30%" stop-color="#f8fafc" />
-                <stop offset="75%" stop-color="#e8edf5" /><stop offset="100%" stop-color="#cbd5e1" />
-              </linearGradient>
-              <linearGradient id="purpleEndR" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="#5b21b6" /><stop offset="50%" stop-color="#3b0764" /><stop offset="100%" stop-color="#2e1065" />
-              </linearGradient>
-              <linearGradient id="meadowGreen" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stop-color="#a3e635" /><stop offset="100%" stop-color="#4d7c0f" />
-              </linearGradient>
-              <clipPath id="clipPackR"><rect x="179" y="0" width="181" height="118" /></clipPath>
-            </defs>
-            <g clip-path="url(#clipPackR)">
-              <path d="M352 18 L342 22 L352 28 L342 34 L352 40 L342 46 L352 52 L342 58 L352 64 L342 70 L352 76 L342 82 L352 88 L342 94 L352 100 L322 100 L322 18 Z" fill="url(#purpleEndR)" />
-              <rect x="34" y="16" width="292" height="86" rx="10" fill="url(#packWhiteR)" stroke="rgba(255,255,255,0.9)" stroke-width="1.2" />
-              <text x="166" y="52" text-anchor="middle" font-family="Georgia, serif" font-style="italic" font-weight="700" font-size="23" fill="#4c1d95">Milky</text>
-              <text x="172" y="75" text-anchor="middle" font-family="Georgia, serif" font-style="italic" font-weight="700" font-size="22" fill="#dc2626">Cube</text>
-              <text x="168" y="91" text-anchor="middle" font-family="Georgia, serif" font-style="italic" font-size="9.5" fill="#4c1d95">Milk Mawa Mithai</text>
-              <path d="M214 102 Q232 54 324 44 L324 94 Q324 102 316 102 Z" fill="url(#meadowGreen)" />
-              <g fill="#38bdf8">
-                <circle cx="236" cy="88" r="2.8" /><circle cx="241" cy="91" r="2.6" /><circle cx="238" cy="84" r="2.4" />
-                <circle cx="305" cy="86" r="2.8" /><circle cx="310" cy="89" r="2.5" /><circle cx="307" cy="82" r="2.4" />
-              </g>
-              <circle cx="238.5" cy="88" r="1.4" fill="#fef08a" /><circle cx="307.5" cy="86" r="1.4" fill="#fef08a" />
-              <g transform="translate(248, 34)">
-                <ellipse cx="28" cy="34" rx="18" ry="12" fill="#ffffff" stroke="#78350f" stroke-width="1.4" />
-                <ellipse cx="22" cy="31" rx="5.5" ry="4" fill="#7c2d12" />
-                <ellipse cx="34" cy="37" rx="4.5" ry="3.2" fill="#7c2d12" />
-                <rect x="16" y="42" width="4" height="10" rx="2" fill="#ffffff" stroke="#78350f" stroke-width="1" />
-                <rect x="35" y="42" width="4" height="10" rx="2" fill="#ffffff" stroke="#78350f" stroke-width="1" />
-                <path d="M12 28 Q16 34 22 31" stroke="#facc15" stroke-width="2.6" fill="none" stroke-linecap="round" />
-                <circle cx="17" cy="34" r="2.6" fill="#eab308" />
-                <ellipse cx="10" cy="21" rx="9" ry="8" fill="#ffffff" stroke="#78350f" stroke-width="1.3" />
-                <ellipse cx="2" cy="17" rx="3.5" ry="2" fill="#7c2d12" />
-                <ellipse cx="18" cy="17" rx="3.5" ry="2" fill="#7c2d12" />
-                <ellipse cx="10" cy="25" rx="6.5" ry="4" fill="#fbcfe8" />
-                <circle cx="7.5" cy="19.5" r="1.3" fill="#1e1b4b" /><circle cx="12.5" cy="19.5" r="1.3" fill="#1e1b4b" />
-                <path d="M7.5 26 Q10 28.5 12.5 26" stroke="#831843" stroke-width="1.1" fill="none" stroke-linecap="round" />
-              </g>
-              <rect x="36" y="22" width="288" height="10" rx="5" fill="rgba(255,255,255,0.68)" />
-            </g>
-          </svg>
-        </div>
-
-        <!-- KitKat Animated Packet -->
-        <div class="packet-item packet-bottom">
-          <svg class="packet-half packet-left" viewBox="0 0 360 110" xmlns="http://www.w3.org/2000/svg">
-            <defs>
-              <linearGradient id="kitRedL" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="#ef4444" /><stop offset="45%" stop-color="#dc2626" /><stop offset="100%" stop-color="#991b1b" />
-              </linearGradient>
-              <linearGradient id="kitEndL" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="#991b1b" /><stop offset="100%" stop-color="#600d0d" />
-              </linearGradient>
-              <clipPath id="clipKitL"><rect x="0" y="0" width="181" height="110" /></clipPath>
-            </defs>
-            <g clip-path="url(#clipKitL)">
-              <path d="M12 16 L22 21 L12 27 L22 33 L12 39 L22 45 L12 51 L22 57 L12 63 L22 69 L12 75 L22 81 L12 87 L22 93 L40 93 L40 16 Z" fill="url(#kitEndL)" />
-              <rect x="36" y="14" width="288" height="82" rx="10" fill="url(#kitRedL)" stroke="rgba(255,220,220,0.6)" stroke-width="1.2" />
-              <ellipse cx="166" cy="55" rx="64" ry="30" transform="rotate(-7 166 55)" fill="#ffffff" stroke="#7f1d1d" stroke-width="2.5" />
-              <text x="166" y="64" text-anchor="middle" font-family="Georgia, serif" font-style="italic" font-weight="900" font-size="31" fill="#dc2626" transform="rotate(-7 166 55)">KitKat</text>
-              <text x="72" y="47" text-anchor="middle" font-family="sans-serif" font-weight="700" font-size="9" fill="#fef08a">Have a break,</text>
-              <text x="72" y="60" text-anchor="middle" font-family="sans-serif" font-weight="700" font-size="9" fill="#ffffff">have a KitKat</text>
-              <rect x="40" y="20" width="280" height="8" rx="4" fill="rgba(255,255,255,0.28)" />
-            </g>
-          </svg>
-
-          <svg class="packet-half packet-right" viewBox="0 0 360 110" xmlns="http://www.w3.org/2000/svg">
-            <defs>
-              <linearGradient id="kitRedR" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="#ef4444" /><stop offset="45%" stop-color="#dc2626" /><stop offset="100%" stop-color="#991b1b" />
-              </linearGradient>
-              <linearGradient id="kitEndR" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="#991b1b" /><stop offset="100%" stop-color="#600d0d" />
-              </linearGradient>
-              <linearGradient id="kitWafer" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stop-color="#7c3f1d" /><stop offset="100%" stop-color="#451a03" />
-              </linearGradient>
-              <clipPath id="clipKitR"><rect x="179" y="0" width="181" height="110" /></clipPath>
-            </defs>
-            <g clip-path="url(#clipKitR)">
-              <path d="M348 16 L338 21 L348 27 L338 33 L348 39 L338 45 L348 51 L338 57 L348 63 L338 69 L348 75 L338 81 L348 87 L338 93 L320 93 L320 16 Z" fill="url(#kitEndR)" />
-              <rect x="36" y="14" width="288" height="82" rx="10" fill="url(#kitRedR)" stroke="rgba(255,220,220,0.6)" stroke-width="1.2" />
-              <ellipse cx="166" cy="55" rx="64" ry="30" transform="rotate(-7 166 55)" fill="#ffffff" stroke="#7f1d1d" stroke-width="2.5" />
-              <text x="166" y="64" text-anchor="middle" font-family="Georgia, serif" font-style="italic" font-weight="900" font-size="31" fill="#dc2626" transform="rotate(-7 166 55)">KitKat</text>
-              <!-- Crisp Chocolate Wafer Finger Graphic -->
-              <g transform="translate(244, 29) rotate(12)">
-                <rect x="0" y="0" width="58" height="18" rx="3" fill="url(#kitWafer)" stroke="#92400e" stroke-width="1.2" />
-                <rect x="4" y="4" width="50" height="10" rx="1.5" fill="none" stroke="rgba(255,224,180,0.35)" stroke-width="1" />
-                <rect x="4" y="21" width="58" height="18" rx="3" fill="url(#kitWafer)" stroke="#92400e" stroke-width="1.2" />
-                <rect x="8" y="25" width="50" height="10" rx="1.5" fill="none" stroke="rgba(255,224,180,0.35)" stroke-width="1" />
-              </g>
-              <rect x="40" y="20" width="280" height="8" rx="4" fill="rgba(255,255,255,0.28)" />
-            </g>
-          </svg>
-        </div>
-      </div>
+      <!-- Dynamic Customizable Chocolate Packets Stage -->
+      <div id="milkyPacketStage" class="milky-packet-stage" aria-label="Favorite Chocolates"></div>
 
       <div id="passwordCard" class="password-card">
-        <h2 class="pwd-question">What do you call me?</h2>
-        <p class="pwd-sub">Only the right nickname unlocks what's inside ✨</p>
+        <h2 id="p2QuestionEl" class="pwd-question">What do you call me?</h2>
+        <p id="p2SubEl" class="pwd-sub">Only the right nickname unlocks what's inside ✨</p>
         <form id="passwordForm" class="pwd-form" autocomplete="off">
           <input id="passwordInput" type="text" class="pwd-input" placeholder="Type that special name..." />
-          <button type="submit" class="pwd-unlock-btn">Unlock ✨</button>
+          <button id="pwdUnlockBtn" type="submit" class="pwd-unlock-btn">Unlock ✨</button>
         </form>
         <p id="pwdErrorMsg" class="pwd-error-msg"></p>
       </div>
@@ -2307,64 +2619,11 @@
 
     <div id="langBadge" class="lang-badge">✨ 150 Languages of 'I Love You' ✨</div>
 
-    <!-- Celebration Stage: 3-Box Milky Bar + KitKat Chocolate -->
+    <!-- Celebration Stage: Dynamic Unwrapped Chocolate Bar(s) -->
     <div id="celebrationStage" class="celebration-stage">
       <div id="milkyBarWrap" class="milky-bar-wrap">
-        <button id="milkyBarBtn" type="button" class="milky-bar-btn" aria-label="Tap to share Milky Bar and KitKat">
-          <svg width="282" height="154" viewBox="0 0 286 158" fill="none" xmlns="http://www.w3.org/2000/svg" style="max-width:86vw; height:auto;">
-            <defs>
-              <linearGradient id="creamBarBase" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="#fffdf8" /><stop offset="48%" stop-color="#f7ecd8" /><stop offset="100%" stop-color="#dfcca9" />
-              </linearGradient>
-              <linearGradient id="creamSegment" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stop-color="#ffffff" /><stop offset="45%" stop-color="#fdf4e3" /><stop offset="100%" stop-color="#e7d4b3" />
-              </linearGradient>
-              <linearGradient id="kitChocBase" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="#7c3a1d" /><stop offset="50%" stop-color="#58230d" /><stop offset="100%" stop-color="#361306" />
-              </linearGradient>
-              <linearGradient id="kitChocFinger" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stop-color="#8b4423" /><stop offset="55%" stop-color="#612810" /><stop offset="100%" stop-color="#3e1607" />
-              </linearGradient>
-            </defs>
-            <!-- Top: 3-Box Cream Milky Bar -->
-            <g>
-              <rect x="4" y="4" width="278" height="72" rx="12" fill="url(#creamBarBase)" stroke="#c7b08a" stroke-width="2" />
-              <rect x="13" y="12" width="80" height="56" rx="7" fill="url(#creamSegment)" stroke="#d2bc96" stroke-width="1.6" />
-              <rect x="18" y="17" width="70" height="46" rx="4" fill="none" stroke="rgba(255,255,255,0.85)" stroke-width="1.2" />
-              <text x="53" y="39" text-anchor="middle" font-family="Georgia, serif" font-style="italic" font-weight="700" font-size="13" fill="#9c835c">Milky</text>
-              <text x="53" y="54" text-anchor="middle" font-family="Georgia, serif" font-style="italic" font-weight="700" font-size="13" fill="#9c835c">Bar</text>
-
-              <rect x="103" y="12" width="80" height="56" rx="7" fill="url(#creamSegment)" stroke="#d2bc96" stroke-width="1.6" />
-              <rect x="108" y="17" width="70" height="46" rx="4" fill="none" stroke="rgba(255,255,255,0.85)" stroke-width="1.2" />
-              <text x="143" y="39" text-anchor="middle" font-family="Georgia, serif" font-style="italic" font-weight="700" font-size="13" fill="#9c835c">Milky</text>
-              <text x="143" y="54" text-anchor="middle" font-family="Georgia, serif" font-style="italic" font-weight="700" font-size="13" fill="#9c835c">Bar</text>
-
-              <rect x="193" y="12" width="80" height="56" rx="7" fill="url(#creamSegment)" stroke="#d2bc96" stroke-width="1.6" />
-              <rect x="198" y="17" width="70" height="46" rx="4" fill="none" stroke="rgba(255,255,255,0.85)" stroke-width="1.2" />
-              <text x="233" y="39" text-anchor="middle" font-family="Georgia, serif" font-style="italic" font-weight="700" font-size="13" fill="#9c835c">Milky</text>
-              <text x="233" y="54" text-anchor="middle" font-family="Georgia, serif" font-style="italic" font-weight="700" font-size="13" fill="#9c835c">Bar</text>
-              <rect x="14" y="8" width="258" height="6" rx="3" fill="rgba(255,255,255,0.68)" />
-            </g>
-
-            <!-- Bottom: Crisp 3-Finger KitKat Chocolate Bar -->
-            <g transform="translate(0, 84)">
-              <rect x="10" y="4" width="266" height="66" rx="11" fill="url(#kitChocBase)" stroke="#9a5330" stroke-width="1.8" />
-              <rect x="18" y="11" width="78" height="52" rx="6" fill="url(#kitChocFinger)" stroke="#9a5330" stroke-width="1.4" />
-              <rect x="23" y="16" width="68" height="42" rx="4" fill="none" stroke="rgba(255,220,185,0.28)" stroke-width="1.1" />
-              <text x="57" y="42" text-anchor="middle" font-family="Georgia, serif" font-style="italic" font-weight="800" font-size="15.5" fill="#d8a27c">KitKat</text>
-
-              <rect x="104" y="11" width="78" height="52" rx="6" fill="url(#kitChocFinger)" stroke="#9a5330" stroke-width="1.4" />
-              <rect x="109" y="16" width="68" height="42" rx="4" fill="none" stroke="rgba(255,220,185,0.28)" stroke-width="1.1" />
-              <text x="143" y="42" text-anchor="middle" font-family="Georgia, serif" font-style="italic" font-weight="800" font-size="15.5" fill="#d8a27c">KitKat</text>
-
-              <rect x="190" y="11" width="78" height="52" rx="6" fill="url(#kitChocFinger)" stroke="#9a5330" stroke-width="1.4" />
-              <rect x="195" y="16" width="68" height="42" rx="4" fill="none" stroke="rgba(255,220,185,0.28)" stroke-width="1.1" />
-              <text x="229" y="42" text-anchor="middle" font-family="Georgia, serif" font-style="italic" font-weight="800" font-size="15.5" fill="#d8a27c">KitKat</text>
-              <rect x="20" y="8" width="246" height="5" rx="2.5" fill="rgba(255,225,200,0.22)" />
-            </g>
-          </svg>
-        </button>
-        <p id="milkyBarPrompt" class="milky-bar-prompt">Tap to share Milky Bar &amp; KitKat 🍫</p>
+        <button id="milkyBarBtn" type="button" class="milky-bar-btn" aria-label="Tap to share chocolate"></button>
+        <p id="milkyBarPrompt" class="milky-bar-prompt">Tap to share Milky Cube &amp; KitKat 🍫</p>
       </div>
     </div>
   </section>
@@ -2379,11 +2638,11 @@
 
     <div class="p3-center-overlay">
       <div class="glass-card-p3">
-        <p>Moon is a liar, because the moon said he is the prettiest thing in the world... but the reality is here <span class="bounce-finger">👇</span></p>
+        <p><span id="p3QuoteText">Moon is a liar, because the moon said he is the prettiest thing in the world... but the reality is here</span> <span class="bounce-finger">👇</span></p>
       </div>
       <button id="realityBtn" type="button" class="reality-btn">REALITY</button>
     </div>
-    <p class="p3-drag-hint">Drag, bump, or tap the eyes ✨</p>
+    <p id="p3DragHintEl" class="p3-drag-hint">Drag, bump, or tap the eyes ✨</p>
   </section>
 
   <!-- =====================================================================
@@ -2395,25 +2654,25 @@
 
     <div id="p4SideText" class="p4-side-text">
       <div class="p4-side-card">
-        <p>This is the most beautiful thing in the world</p>
+        <p id="p4SideTextP">This is the most beautiful thing in the world</p>
       </div>
     </div>
 
     <div id="zoomOutPopup" class="zoom-popup-wrap">
       <button id="zoomOutPopupBtn" type="button" class="zoom-popup-btn">Please zoom out ✨</button>
-      <span class="zoom-popup-sub">Pinch, scroll, or use the slider below</span>
+      <span id="zoomPopupSubEl" class="zoom-popup-sub">Pinch, scroll, or use the slider below</span>
     </div>
 
     <div id="finalRevealBox" class="final-reveal-wrap">
       <div class="final-reveal-card">
-        <p>You are not a piece of the moon... the moon is a piece of you.</p>
+        <p id="p4FinalQuoteEl">You are not a piece of the moon... the moon is a piece of you.</p>
       </div>
     </div>
 
     <!-- Side Popup: "Do you really want to see his imagination?" -->
     <div id="imaginationPopup" aria-live="polite">
       <div id="imaginationCard" class="imagination-card">
-        <p class="imagination-title">Do you really want to see his imagination? ✨</p>
+        <p id="imaginationTitleEl" class="imagination-title">Do you really want to see his imagination? ✨</p>
         <div class="imagination-btns">
           <button id="imaginationYesBtn" type="button" class="btn-imagination-yes">Yes 💙</button>
           <button id="imaginationNoBtn" type="button" class="btn-imagination-no">No</button>
@@ -2474,11 +2733,30 @@
         <div class="book-front-cover">
           <div class="book-cover-frame"></div>
           <div class="book-cover-moon">🌙✨</div>
-          <h2 class="book-cover-title">My<br />Imagination</h2>
+          <h2 id="bookCoverTitleEl" class="book-cover-title">My<br />Imagination</h2>
           <div class="book-cover-divider"></div>
           <p id="bookCoverSubText" class="book-cover-sub">V ♥ K • Written in the Moon &amp; Stars</p>
         </div>
       </div>
+
+      <!-- Grand Finale: Proposal YES / NO Card -->
+      <div id="proposalFinaleWrap" aria-live="polite">
+        <div class="proposal-finale-card">
+          <span id="proposalRingTag" class="proposal-ring-tag">💍 One Final Question</span>
+          <h3 id="proposalQTitle" class="proposal-q-title">Will you accept my proposal?</h3>
+          <p id="proposalQSub" class="proposal-q-sub">Every moon, star &amp; heartbeat here was made just for you 🤍💙</p>
+          <div id="proposalChoiceRow" class="proposal-choice-row">
+            <button id="proposalYesBtn" type="button" class="btn-prop-yes">YES, I Accept 🤍💙</button>
+            <button id="proposalNoBtn" type="button" class="btn-prop-no">No 🤍</button>
+          </div>
+          <div id="proposalReplyBox" class="proposal-reply-box">
+            <input id="proposalReplyInput" type="text" maxlength="140" class="proposal-reply-input" placeholder="Write a small message for him (optional)..." />
+            <button id="proposalReplyBtn" type="button" class="proposal-reply-btn">Send Message 💌</button>
+            <p id="proposalSentNote" class="proposal-sent-note"></p>
+          </div>
+        </div>
+      </div>
+
       <button id="bookReplayBtn" type="button" class="book-replay-btn">Open Again ↺</button>
     </div>
   </section>
@@ -2497,8 +2775,11 @@
 
       <div class="modal-tabs" role="tablist">
         <button type="button" class="modal-tab-btn active" data-tab="photos">📷 Photos</button>
-        <button type="button" class="modal-tab-btn" data-tab="music">🎵 Music (5)</button>
-        <button type="button" class="modal-tab-btn" data-tab="details">💌 Details</button>
+        <button type="button" class="modal-tab-btn" data-tab="chocos">🍫 Chocos</button>
+        <button type="button" class="modal-tab-btn" data-tab="texts">✏️ Texts</button>
+        <button type="button" class="modal-tab-btn" data-tab="music">🎵 Music</button>
+        <button type="button" class="modal-tab-btn" data-tab="details">⚙️ Settings</button>
+        <button type="button" class="modal-tab-btn" data-tab="tracker" id="trackerTabBtn">📊 Tracker</button>
       </div>
 
       <div class="modal-scroll-body">
@@ -2563,7 +2844,36 @@
           </div>
         </div>
 
-        <!-- TAB 2: PER-PAGE MUSIC MANAGER (ALL 5 PAGES) -->
+        <!-- TAB 2: CUSTOM CHOCOLATE PICKER (12 CHOCOLATES!) -->
+        <div id="tab-chocos" class="tab-panel">
+          <div class="choco-live-preview">
+            <div style="font-size:11px; font-weight:700; color:#cfe2ff; letter-spacing:0.06em; text-transform:uppercase;">Live Preview (Page 2 Packets)</div>
+            <div id="chocoPreviewRow" class="choco-preview-row"></div>
+          </div>
+
+          <div class="modal-section">
+            <label class="modal-label">🍫 Chocolate 1 (Main Favorite)</label>
+            <p class="modal-hint">Select her #1 favorite chocolate — appears on Page 2 packet, celebration bar &amp; eating scene.</p>
+            <div id="chocoPrimaryGrid" class="choco-grid"></div>
+          </div>
+
+          <div class="modal-section">
+            <label class="modal-label">🍫 Chocolate 2 (Optional Partner Chocolate)</label>
+            <p class="modal-hint">Pick a second chocolate to pair together, or choose "None" for a single chocolate.</p>
+            <div id="chocoSecondaryGrid" class="choco-grid"></div>
+          </div>
+        </div>
+
+        <!-- TAB 3: FULL WEBSITE TEXT EDITOR (EVERY SINGLE LINE EDITABLE!) -->
+        <div id="tab-texts" class="tab-panel">
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px;">
+            <span class="modal-hint" style="margin:0;">Website par likha hua har text yahan se apni marzi se change karo ✨</span>
+            <button id="resetTextsBtn" type="button" class="btn-mini-remove" style="min-height:30px; font-size:11px; white-space:nowrap;">Reset Defaults</button>
+          </div>
+          <div id="allTextsEditorContainer"></div>
+        </div>
+
+        <!-- TAB 4: PER-PAGE MUSIC MANAGER (ALL 5 PAGES) -->
         <div id="tab-music" class="tab-panel">
           <p class="modal-hint" style="margin-bottom:10px;">Upload a song for any page and trim exact Start &amp; End seconds. Each trimmed loop repeats seamlessly until the next page opens.</p>
           <div id="musicCardsContainer"></div>
@@ -2610,6 +2920,39 @@
             <label class="modal-label" for="eyeLinesInput">Secret Floating Eye One-Liners (Page 3 Tap)</label>
             <p class="modal-hint">One compliment per line — pops up with glowing hearts whenever she taps a floating eye.</p>
             <textarea id="eyeLinesInput" class="modal-textarea"></textarea>
+          </div>
+
+          <div class="modal-section" style="border-color:#93c5fd; background:#f8fbff;">
+            <label class="modal-label" for="cloudConfigInput">☁️ Connect Cloud for Netlify Hosting (1-Time Setup)</label>
+            <p class="modal-hint">Netlify par refresh karne se customization na hate aur Live Tracker chale — apna free web database config JSON yahan paste karo, <strong>Connect</strong> dabao, aur <strong>⬇ Export</strong> karke wahi <code>index.html</code> Netlify par upload kar do.</p>
+            <textarea id="cloudConfigInput" class="modal-textarea" style="min-height:86px; font-family:monospace; font-size:11.5px;" placeholder='{"apiKey":"...","authDomain":"...","projectId":"...","appId":"..."}'></textarea>
+            <div style="display:flex; gap:8px; margin-top:8px; flex-wrap:wrap;">
+              <button id="connectCloudConfigBtn" type="button" class="btn-mini-play" style="flex:1;">☁️ Connect Cloud Now</button>
+              <button id="clearCloudConfigBtn" type="button" class="btn-mini-remove">Clear</button>
+            </div>
+            <p id="cloudSetupMsg" style="margin-top:6px; font-size:11.5px; font-weight:600; color:#163c8c; min-height:15px;"></p>
+          </div>
+        </div>
+
+        <!-- TAB 4: LIVE ACTIVITY & PROPOSAL ANSWER TRACKER -->
+        <div id="tab-tracker" class="tab-panel">
+          <div id="trackerHeroBox" class="tracker-hero">
+            <div id="trackerHeroTitle" class="tracker-hero-title">⏳ Waiting for her answer...</div>
+            <p id="trackerHeroSub" class="tracker-hero-sub">Site kholte hi har page ki live khabar aur YES/NO answer yahan dikhega.</p>
+            <div class="tracker-stats-row">
+              <div class="tracker-stat-pill"><strong id="trTotalVisits">0</strong>Visits</div>
+              <div class="tracker-stat-pill"><strong id="trMaxPage">Page 1/5</strong>Furthest Page</div>
+              <div class="tracker-stat-pill"><strong id="trProposalStat">Pending</strong>Proposal</div>
+            </div>
+          </div>
+
+          <div class="tracker-toolbar">
+            <span style="font-size:12px; font-weight:700; color:#0f2347;">Live Visitor Timeline</span>
+            <button id="clearTrackerLogsBtn" type="button" class="btn-mini-remove" style="min-height:30px; font-size:11.5px;">Clear Logs</button>
+          </div>
+
+          <div id="trackerSessionsList">
+            <p class="modal-hint" style="text-align:center; padding:16px 0;">No visits recorded yet.</p>
           </div>
         </div>
       </div>
@@ -2710,6 +3053,8 @@
       const EMBEDDED_HER_IN_EYE_PHOTO = "";
       const EMBEDDED_PUPIL_CONFIG = { x: 50, y: 50, r: 22, targetZoom: 0, herAngle: 0 };
       const EMBEDDED_NAMES_CONFIG = { left: "V", right: "K", bookSub: "V ♥ K • Written in the Moon & Stars" };
+      const EMBEDDED_CHOCOLATES = { primary: "milky_cube", secondary: "kitkat" };
+      const EMBEDDED_TEXTS = {};
       const EMBEDDED_ADMIN_PASSWORD = "1234";
       const EMBEDDED_MOSAIC_DETAIL = "high";
       const EMBEDDED_PASSWORDS = ["gadha", "gadhaa", "gadhe", "gadhee"];
@@ -2733,6 +3078,118 @@
       };
       /*__EXPORT_CONFIG_END__*/
 
+      const DEFAULT_TEXTS = {
+        pageTitle: "The Moon Is A Piece Of You",
+        introTitle: "Thoda sa sound badha lo 🔊✨",
+        introSub: "Turn up your volume a little — something made just for you awaits inside.",
+        introCta: "I'm Ready 🤍💙",
+        introMute: "Continue without sound",
+        timerPrefix: "Since our eyes first met",
+        heartHint: "Touch our heart",
+        p2Question: "What do you call me?",
+        p2Sub: "Only the right nickname unlocks what's inside ✨",
+        p2Placeholder: "Type that special name...",
+        p2UnlockBtn: "Unlock ✨",
+        p2WrongMsg: "Wrong name! Try again 😈",
+        p2LangBadge: "✨ 150 Languages of 'I Love You' ✨",
+        p2SharePrompt: "",
+        p3Quote: "Moon is a liar, because the moon said he is the prettiest thing in the world... but the reality is here",
+        p3Btn: "REALITY",
+        p3DragHint: "Drag, bump, or tap the eyes ✨",
+        p4SideText: "This is the most beautiful thing in the world",
+        p4ZoomPopup: "Please zoom out ✨",
+        p4ZoomSub: "Pinch, scroll, or use the slider below",
+        p4FinalQuote: "You are not a piece of the moon... the moon is a piece of you.",
+        p4ImagTitle: "Do you really want to see his imagination? ✨",
+        p4ImagYes: "Yes 💙",
+        p4ImagNo: "No",
+        p4ImagTease: "Ek baar dekho toh sahi... please tap Yes 😌✨",
+        p5Caption: "Look closely into my eyes...",
+        p5MeetBtn: "Meet you again ✨",
+        bookTitle: "My\nImagination",
+        bookReplay: "Open Again ↺",
+        propTag: "💍 One Final Question",
+        propTitle: "Will you accept my proposal?",
+        propSub: "Every moon, star & heartbeat here was made just for you 🤍💙",
+        propYesBtn: "YES, I Accept 🤍💙",
+        propNoBtn: "No 🤍",
+        propYesTag: "💍✨ Forever Begins Now",
+        propYesTitle: "She Said YES! 🤍💙",
+        propYesSub: "You just made me the happiest person in the entire universe!",
+        propNoTag: "🤍 Always Respect You",
+        propNoTitle: "Thank you for being honest 🤍",
+        propNoSub: "No matter what, you will always remain the prettiest part of my story.",
+        propReplyPlaceholder: "Write a small message for him (optional)...",
+        propReplyBtn: "Send Message 💌"
+      };
+
+      const CHOCOLATE_CATALOG = [
+        {
+          id: "milky_cube", name: "Milky Cube", sub: "MyDreem Mawa", shortBar: "Milky Bar",
+          wrap1: "#ffffff", wrap2: "#e2e8f0", crimp: "#4c1d95", textCol: "#4c1d95", accentCol: "#dc2626",
+          bar1: "#fdf4e3", bar2: "#e7d4b3", barStroke: "#c7b08a", barText: "#9c835c", shape: "cube", style: "milky_cube"
+        },
+        {
+          id: "kitkat", name: "KitKat", sub: "Crispy Wafer", shortBar: "KitKat",
+          wrap1: "#ef4444", wrap2: "#991b1b", crimp: "#7f1d1d", textCol: "#dc2626", accentCol: "#ffffff",
+          bar1: "#6c2e13", bar2: "#421908", barStroke: "#9a5330", barText: "#e0ae86", shape: "finger", style: "kitkat"
+        },
+        {
+          id: "dairy_milk", name: "Dairy Milk Silk", sub: "Cadbury Purple", shortBar: "Silk",
+          wrap1: "#581c87", wrap2: "#3b0764", crimp: "#2e1065", textCol: "#fde68a", accentCol: "#f59e0b",
+          bar1: "#532512", bar2: "#341408", barStroke: "#854d27", barText: "#d9a97c", shape: "chunk", style: "dairy_milk"
+        },
+        {
+          id: "ferrero", name: "Ferrero Rocher", sub: "Golden Truffle", shortBar: "Ferrero",
+          wrap1: "#facc15", wrap2: "#b45309", crimp: "#78350f", textCol: "#451a03", accentCol: "#fffbeb",
+          bar1: "#eab308", bar2: "#a16207", barStroke: "#fef08a", barText: "#451a03", shape: "ball", style: "ferrero"
+        },
+        {
+          id: "five_star", name: "5 Star", sub: "Caramel Chew", shortBar: "5 Star",
+          wrap1: "#facc15", wrap2: "#ca8a04", crimp: "#713f12", textCol: "#451a03", accentCol: "#b91c1c",
+          bar1: "#6b3214", bar2: "#451c08", barStroke: "#d97706", barText: "#fde68a", shape: "chunk", style: "five_star"
+        },
+        {
+          id: "munch", name: "Munch", sub: "Crunch Wafer", shortBar: "Munch",
+          wrap1: "#7e22ce", wrap2: "#1d4ed8", crimp: "#1e1b4b", textCol: "#fef08a", accentCol: "#f97316",
+          bar1: "#5c2710", bar2: "#3b1707", barStroke: "#92400e", barText: "#fed7aa", shape: "finger", style: "munch"
+        },
+        {
+          id: "perk", name: "Perk", sub: "Light & Crispy", shortBar: "Perk",
+          wrap1: "#fde047", wrap2: "#2563eb", crimp: "#1e3a8a", textCol: "#1e3a8a", accentCol: "#ffffff",
+          bar1: "#683015", bar2: "#3f1a08", barStroke: "#a16207", barText: "#fde68a", shape: "finger", style: "perk"
+        },
+        {
+          id: "snickers", name: "Snickers", sub: "Peanut Caramel", shortBar: "Snickers",
+          wrap1: "#451a03", wrap2: "#291002", crimp: "#1c0a01", textCol: "#ffffff", accentCol: "#2563eb",
+          bar1: "#4f220d", bar2: "#2e1205", barStroke: "#92400e", barText: "#fde68a", shape: "chunk", style: "snickers"
+        },
+        {
+          id: "bournville", name: "Bournville", sub: "Rich Dark", shortBar: "Dark",
+          wrap1: "#18181b", wrap2: "#09090b", crimp: "#7f1d1d", textCol: "#fde68a", accentCol: "#dc2626",
+          bar1: "#29120a", bar2: "#140703", barStroke: "#78350f", barText: "#d4a373", shape: "cube", style: "bournville"
+        },
+        {
+          id: "milkybar", name: "Milkybar", sub: "Creamy White", shortBar: "Milkybar",
+          wrap1: "#fef08a", wrap2: "#facc15", crimp: "#0284c7", textCol: "#0369a1", accentCol: "#ffffff",
+          bar1: "#fffdf5", bar2: "#f5e6c8", barStroke: "#d4b98c", barText: "#9c7e4c", shape: "cube", style: "milkybar"
+        },
+        {
+          id: "kinder", name: "Kinder Bueno", sub: "Hazelnut Cream", shortBar: "Kinder",
+          wrap1: "#ffffff", wrap2: "#ffedd5", crimp: "#ea580c", textCol: "#ea580c", accentCol: "#18181b",
+          bar1: "#7c3b1b", bar2: "#4d200b", barStroke: "#b45309", barText: "#ffedd5", shape: "finger", style: "kinder"
+        },
+        {
+          id: "lindt", name: "Lindt Lindor", sub: "Swiss Velvet", shortBar: "Lindt",
+          wrap1: "#b91c1c", wrap2: "#7f1d1d", crimp: "#eab308", textCol: "#fef08a", accentCol: "#ffffff",
+          bar1: "#4a1d0b", bar2: "#2a0e04", barStroke: "#d97706", barText: "#fde68a", shape: "ball", style: "lindt"
+        }
+      ];
+
+      function getChocoById(id) {
+        return CHOCOLATE_CATALOG.find((c) => c.id === id) || CHOCOLATE_CATALOG[0];
+      }
+
       const state = {
         currentPage: 1,
         customEyeDataUrls: Array.isArray(EMBEDDED_EYE_PHOTOS) ? [...EMBEDDED_EYE_PHOTOS] : [],
@@ -2744,6 +3201,8 @@
         herInEyeImg: null,
         pupilConfig: Object.assign({ x: 50, y: 50, r: 22, targetZoom: 0, herAngle: 0 }, EMBEDDED_PUPIL_CONFIG || {}),
         namesConfig: Object.assign({ left: "V", right: "K", bookSub: "V ♥ K • Written in the Moon & Stars" }, EMBEDDED_NAMES_CONFIG || {}),
+        chocolateConfig: Object.assign({ primary: "milky_cube", secondary: "kitkat" }, EMBEDDED_CHOCOLATES || {}),
+        textsConfig: Object.assign({}, DEFAULT_TEXTS, EMBEDDED_TEXTS || {}),
         adminPassword: EMBEDDED_ADMIN_PASSWORD || "1234",
         mosaicDetail: EMBEDDED_MOSAIC_DETAIL || "high",
         acceptedPasswords: Array.isArray(EMBEDDED_PASSWORDS) && EMBEDDED_PASSWORDS.length ? [...EMBEDDED_PASSWORDS] : ["gadha", "gadhaa", "gadhe", "gadhee"],
@@ -2773,6 +3232,66 @@
       const openCustomizeBtn = document.getElementById('openCustomizeBtn');
       if (HIDE_CUSTOMIZER && openCustomizeBtn) openCustomizeBtn.style.display = 'none';
 
+      /* ===================================================================
+         LIVE VISITOR & PROPOSAL ACTIVITY TRACKER
+         =================================================================== */
+      const visitorSessionId = 's_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
+      const isMobileDevice = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '') || window.innerWidth < 680;
+      const mySessionLog = {
+        sessionId: visitorSessionId,
+        device: isMobileDevice ? '📱 Mobile' : '💻 Desktop',
+        startedAt: Date.now(),
+        updatedAt: Date.now(),
+        maxPage: 1,
+        lastStep: 'Opened Website ✨',
+        proposalAnswer: '',
+        proposalNote: '',
+        eyeTapCount: 0,
+        isAdmin: false,
+        events: [{ time: Date.now(), page: 1, label: 'Opened Website ✨' }]
+      };
+      let allTrackedSessions = [mySessionLog];
+      let lastCloudLogPush = 0;
+      let pendingLogTimer = null;
+
+      function pushSessionToCloud(immediate = false) {
+        if (!window.__cloudSync || !window.__cloudSync.isReady()) return;
+        const doPush = () => {
+          lastCloudLogPush = Date.now();
+          pendingLogTimer = null;
+          window.__cloudSync.logSession(mySessionLog).catch(() => {});
+        };
+        if (immediate || Date.now() - lastCloudLogPush > 900) {
+          if (pendingLogTimer) { clearTimeout(pendingLogTimer); pendingLogTimer = null; }
+          doPush();
+        } else if (!pendingLogTimer) {
+          pendingLogTimer = setTimeout(doPush, 950);
+        }
+      }
+
+      function trackActivity(pageNum, label, opts = {}) {
+        const now = Date.now();
+        mySessionLog.updatedAt = now;
+        if (pageNum > mySessionLog.maxPage) mySessionLog.maxPage = pageNum;
+        if (label) {
+          mySessionLog.lastStep = label;
+          mySessionLog.events.push({ time: now, page: pageNum, label });
+          if (mySessionLog.events.length > 45) mySessionLog.events.shift();
+        }
+        if (opts.proposalAnswer) mySessionLog.proposalAnswer = opts.proposalAnswer;
+        if (typeof opts.proposalNote === 'string') mySessionLog.proposalNote = opts.proposalNote;
+        if (opts.isAdmin) mySessionLog.isAdmin = true;
+
+        // Keep local in-memory list fresh even if cloud is offline
+        const idx = allTrackedSessions.findIndex((s) => s.sessionId === mySessionLog.sessionId);
+        const clone = JSON.parse(JSON.stringify(mySessionLog));
+        if (idx >= 0) allTrackedSessions[idx] = clone;
+        else allTrackedSessions.unshift(clone);
+
+        if (typeof renderTrackerTab === 'function') renderTrackerTab();
+        pushSessionToCloud(!!opts.immediate);
+      }
+
       function applyHeartAndBookNames() {
         const leftVal = (state.namesConfig.left || 'V').trim() || 'V';
         const rightVal = (state.namesConfig.right || 'K').trim() || 'K';
@@ -2799,6 +3318,264 @@
         if (rSh) { rSh.textContent = rightVal; rSh.setAttribute('font-size', String(rSize)); }
         if (rFl) { rFl.textContent = rightVal; rFl.setAttribute('font-size', String(rSize)); }
         if (bSub) bSub.textContent = bookSubVal;
+      }
+
+      function getActiveChocolates() {
+        const list = [getChocoById(state.chocolateConfig.primary || 'milky_cube')];
+        if (state.chocolateConfig.secondary && state.chocolateConfig.secondary !== 'none') {
+          list.push(getChocoById(state.chocolateConfig.secondary));
+        }
+        return list;
+      }
+
+      function buildPacketArtwork(choco, uid) {
+        if (choco.style === 'milky_cube') {
+          return `
+            <rect x="34" y="16" width="292" height="86" rx="10" fill="url(#w_${uid})" stroke="rgba(255,255,255,0.92)" stroke-width="1.2" />
+            <rect x="48" y="34" width="66" height="24" rx="12" fill="#dc2626" />
+            <text x="81" y="50" text-anchor="middle" font-family="Georgia, serif" font-style="italic" font-weight="700" font-size="11.5" fill="#ffffff">MyDreem</text>
+            <text x="166" y="52" text-anchor="middle" font-family="Georgia, serif" font-style="italic" font-weight="700" font-size="23" fill="#4c1d95">Milky</text>
+            <text x="172" y="75" text-anchor="middle" font-family="Georgia, serif" font-style="italic" font-weight="700" font-size="22" fill="#dc2626">Cube</text>
+            <text x="168" y="91" text-anchor="middle" font-family="Georgia, serif" font-style="italic" font-size="9.5" fill="#4c1d95">Milk Mawa Mithai</text>
+            <path d="M214 102 Q232 54 324 44 L324 94 Q324 102 316 102 Z" fill="#65a30d" />
+            <g transform="translate(248, 34)">
+              <ellipse cx="28" cy="34" rx="18" ry="12" fill="#ffffff" stroke="#78350f" stroke-width="1.4" />
+              <ellipse cx="22" cy="31" rx="5.5" ry="4" fill="#7c2d12" />
+              <ellipse cx="34" cy="37" rx="4.5" ry="3.2" fill="#7c2d12" />
+              <ellipse cx="10" cy="21" rx="9" ry="8" fill="#ffffff" stroke="#78350f" stroke-width="1.3" />
+              <ellipse cx="10" cy="25" rx="6.5" ry="4" fill="#fbcfe8" />
+              <circle cx="7.5" cy="19.5" r="1.3" fill="#1e1b4b" /><circle cx="12.5" cy="19.5" r="1.3" fill="#1e1b4b" />
+            </g>`;
+        }
+        if (choco.style === 'kitkat') {
+          return `
+            <rect x="34" y="16" width="292" height="86" rx="10" fill="url(#w_${uid})" stroke="rgba(255,220,220,0.65)" stroke-width="1.2" />
+            <ellipse cx="166" cy="59" rx="64" ry="30" transform="rotate(-7 166 59)" fill="#ffffff" stroke="#7f1d1d" stroke-width="2.5" />
+            <text x="166" y="68" text-anchor="middle" font-family="Georgia, serif" font-style="italic" font-weight="900" font-size="31" fill="#dc2626" transform="rotate(-7 166 59)">KitKat</text>
+            <text x="72" y="51" text-anchor="middle" font-family="sans-serif" font-weight="700" font-size="9" fill="#fef08a">Have a break,</text>
+            <text x="72" y="64" text-anchor="middle" font-family="sans-serif" font-weight="700" font-size="9" fill="#ffffff">have a KitKat</text>
+            <g transform="translate(244, 33) rotate(12)">
+              <rect x="0" y="0" width="58" height="18" rx="3" fill="#6c2e13" stroke="#92400e" stroke-width="1.2" />
+              <rect x="4" y="21" width="58" height="18" rx="3" fill="#52210b" stroke="#92400e" stroke-width="1.2" />
+            </g>`;
+        }
+        if (choco.style === 'dairy_milk') {
+          return `
+            <rect x="34" y="16" width="292" height="86" rx="10" fill="url(#w_${uid})" stroke="rgba(253,230,138,0.65)" stroke-width="1.3" />
+            <path d="M36 74 Q120 46 210 72 T324 62 L324 94 Q324 102 316 102 L44 102 Q36 102 36 94 Z" fill="rgba(253,230,138,0.16)" />
+            <text x="176" y="53" text-anchor="middle" font-family="Georgia, serif" font-style="italic" font-weight="700" font-size="25" fill="#fff8ee">Dairy Milk</text>
+            <text x="180" y="83" text-anchor="middle" font-family="Georgia, serif" font-style="italic" font-weight="700" font-size="26" fill="#fde68a">Silk</text>
+            <text x="74" y="45" text-anchor="middle" font-family="Georgia, serif" font-style="italic" font-size="10.5" fill="#e9d5ff">Cadbury</text>
+            <circle cx="288" cy="59" r="18" fill="rgba(255,255,255,0.14)" stroke="#fde68a" stroke-width="1.2" />
+            <text x="288" y="64" text-anchor="middle" font-size="16">🥛</text>`;
+        }
+        if (choco.style === 'ferrero') {
+          return `
+            <rect x="34" y="16" width="292" height="86" rx="10" fill="url(#w_${uid})" stroke="#fef08a" stroke-width="1.6" />
+            <rect x="112" y="34" width="136" height="50" rx="8" fill="#ffffff" stroke="#b45309" stroke-width="2" />
+            <text x="180" y="56" text-anchor="middle" font-family="Georgia, serif" font-weight="700" font-size="17" fill="#78350f">FERRERO</text>
+            <text x="180" y="74" text-anchor="middle" font-family="Georgia, serif" font-style="italic" font-weight="700" font-size="14" fill="#b45309">ROCHER</text>
+            <circle cx="74" cy="59" r="20" fill="#d97706" stroke="#fef08a" stroke-width="2" />
+            <circle cx="286" cy="59" r="20" fill="#d97706" stroke="#fef08a" stroke-width="2" />`;
+        }
+        if (choco.style === 'five_star') {
+          return `
+            <rect x="34" y="16" width="292" height="86" rx="10" fill="url(#w_${uid})" stroke="#fef08a" stroke-width="1.4" />
+            <path d="M34 68 L326 42 L326 58 L34 84 Z" fill="rgba(185,28,28,0.85)" />
+            <text x="176" y="70" text-anchor="middle" font-family="Georgia, serif" font-style="italic" font-weight="900" font-size="34" fill="#451a03" stroke="#fffbeb" stroke-width="1.4">5 Star</text>
+            <text x="278" y="45" text-anchor="middle" font-size="14">⭐⭐⭐</text>`;
+        }
+        if (choco.style === 'snickers') {
+          return `
+            <rect x="34" y="16" width="292" height="86" rx="10" fill="url(#w_${uid})" stroke="#92400e" stroke-width="1.4" />
+            <rect x="78" y="34" width="204" height="50" rx="6" fill="#ffffff" stroke="#dc2626" stroke-width="3" />
+            <text x="180" y="68" text-anchor="middle" font-family="sans-serif" font-weight="900" font-style="italic" font-size="30" fill="#1d4ed8">SNICKERS</text>`;
+        }
+        if (choco.style === 'bournville') {
+          return `
+            <rect x="34" y="16" width="292" height="86" rx="10" fill="url(#w_${uid})" stroke="#d4a348" stroke-width="1.5" />
+            <rect x="44" y="24" width="272" height="70" rx="6" fill="none" stroke="rgba(253,230,138,0.45)" stroke-width="1.2" />
+            <text x="180" y="61" text-anchor="middle" font-family="Georgia, serif" font-weight="700" font-size="27" fill="#fde68a" letter-spacing="1.5">Bournville</text>
+            <text x="180" y="81" text-anchor="middle" font-family="sans-serif" font-weight="700" font-size="10.5" fill="#fca5a5" letter-spacing="2.2">RICH COCOA DARK</text>`;
+        }
+        if (choco.style === 'milkybar') {
+          return `
+            <rect x="34" y="16" width="292" height="86" rx="10" fill="url(#w_${uid})" stroke="#ffffff" stroke-width="1.5" />
+            <rect x="74" y="32" width="212" height="54" rx="27" fill="#ffffff" stroke="#0284c7" stroke-width="2.6" />
+            <text x="180" y="65" text-anchor="middle" font-family="Georgia, serif" font-style="italic" font-weight="900" font-size="28" fill="#0369a1">Milkybar</text>
+            <text x="180" y="80" text-anchor="middle" font-family="sans-serif" font-weight="700" font-size="9" fill="#0284c7">CREAMY WHITE CHOCOLATE</text>`;
+        }
+        if (choco.style === 'kinder') {
+          return `
+            <rect x="34" y="16" width="292" height="86" rx="10" fill="url(#w_${uid})" stroke="#fb923c" stroke-width="1.4" />
+            <path d="M34 72 Q180 56 326 74 L326 92 Q326 102 316 102 L44 102 Q34 102 34 92 Z" fill="#ea580c" />
+            <text x="180" y="57" text-anchor="middle" font-family="sans-serif" font-weight="900" font-size="28" fill="#18181b">Kinder</text>
+            <text x="180" y="84" text-anchor="middle" font-family="Georgia, serif" font-style="italic" font-weight="700" font-size="19" fill="#ffffff">bueno</text>`;
+        }
+        if (choco.style === 'lindt') {
+          return `
+            <rect x="34" y="16" width="292" height="86" rx="10" fill="url(#w_${uid})" stroke="#fde68a" stroke-width="1.6" />
+            <rect x="46" y="25" width="268" height="68" rx="8" fill="none" stroke="rgba(253,230,138,0.55)" stroke-width="1.2" />
+            <text x="180" y="55" text-anchor="middle" font-family="Georgia, serif" font-style="italic" font-weight="700" font-size="28" fill="#fffbeb">Lindt</text>
+            <text x="180" y="79" text-anchor="middle" font-family="Cinzel, Georgia, serif" font-weight="700" font-size="16" fill="#fde68a" letter-spacing="3">LINDOR</text>`;
+        }
+        // Generic glossy crisp wrapper (Munch / Perk)
+        return `
+          <rect x="34" y="16" width="292" height="86" rx="10" fill="url(#w_${uid})" stroke="rgba(255,255,255,0.75)" stroke-width="1.4" />
+          <ellipse cx="180" cy="59" rx="92" ry="30" fill="${choco.accentCol}" opacity="0.22" />
+          <text x="180" y="64" text-anchor="middle" font-family="Georgia, serif" font-style="italic" font-weight="900" font-size="31" fill="${choco.textCol}">${choco.name}</text>
+          <text x="180" y="84" text-anchor="middle" font-family="sans-serif" font-weight="700" font-size="10" fill="#ffffff" letter-spacing="1.4">${choco.sub.toUpperCase()}</text>`;
+      }
+
+      function createPacketHalfSvg(choco, side, uid) {
+        const isLeft = side === 'left';
+        const clipRect = isLeft ? '<rect x="0" y="0" width="181" height="118" />' : '<rect x="179" y="0" width="181" height="118" />';
+        const crimpPath = isLeft
+          ? 'M8 18 L18 22 L8 28 L18 34 L8 40 L18 46 L8 52 L18 58 L8 64 L18 70 L8 76 L18 82 L8 88 L18 94 L8 100 L38 100 L38 18 Z'
+          : 'M352 18 L342 22 L352 28 L342 34 L352 40 L342 46 L352 52 L342 58 L352 64 L342 70 L352 76 L342 82 L352 88 L342 94 L352 100 L322 100 L322 18 Z';
+        return `
+          <svg class="packet-half packet-${side}" viewBox="0 0 360 118" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="w_${uid}" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="${choco.wrap1}" /><stop offset="100%" stop-color="${choco.wrap2}" />
+              </linearGradient>
+              <clipPath id="cp_${uid}">${clipRect}</clipPath>
+            </defs>
+            <g clip-path="url(#cp_${uid})">
+              <path d="${crimpPath}" fill="${choco.crimp}" />
+              ${buildPacketArtwork(choco, uid)}
+              <rect x="38" y="21" width="284" height="8" rx="4" fill="rgba(255,255,255,0.34)" />
+            </g>
+          </svg>`;
+      }
+
+      function createWholePacketPreviewSvg(choco, uid) {
+        return `
+          <svg viewBox="0 0 360 118" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="w_${uid}" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="${choco.wrap1}" /><stop offset="100%" stop-color="${choco.wrap2}" />
+              </linearGradient>
+            </defs>
+            <path d="M8 18 L18 22 L8 28 L18 34 L8 40 L18 46 L8 52 L18 58 L8 64 L18 70 L8 76 L18 82 L8 88 L18 94 L8 100 L38 100 L38 18 Z" fill="${choco.crimp}" />
+            <path d="M352 18 L342 22 L352 28 L342 34 L352 40 L342 46 L352 52 L342 58 L352 64 L342 70 L352 76 L342 82 L352 88 L342 94 L352 100 L322 100 L322 18 Z" fill="${choco.crimp}" />
+            ${buildPacketArtwork(choco, uid)}
+            <rect x="38" y="21" width="284" height="8" rx="4" fill="rgba(255,255,255,0.34)" />
+          </svg>`;
+      }
+
+      function buildUnwrappedRowSvg(choco, yOff, uid) {
+        if (choco.shape === 'ball') {
+          return `
+            <g transform="translate(0, ${yOff})">
+              <defs><radialGradient id="ub_${uid}" cx="35%" cy="30%" r="70%"><stop offset="0%" stop-color="${choco.bar1}" /><stop offset="100%" stop-color="${choco.bar2}" /></radialGradient></defs>
+              ${[55, 143, 231].map((cx) => `
+                <path d="M${cx - 32} 54 L${cx - 26} 72 L${cx + 26} 72 L${cx + 32} 54 Z" fill="#451a03" stroke="#92400e" stroke-width="1.2" />
+                <circle cx="${cx}" cy="38" r="28" fill="url(#ub_${uid})" stroke="${choco.barStroke}" stroke-width="2" />
+                <rect x="${cx - 20}" y="30" width="40" height="15" rx="7" fill="#ffffff" opacity="0.9" />
+                <text x="${cx}" y="41" text-anchor="middle" font-family="Georgia, serif" font-weight="700" font-size="9.5" fill="${choco.barText}">${choco.shortBar}</text>
+              `).join('')}
+            </g>`;
+        }
+        return `
+          <g transform="translate(0, ${yOff})">
+            <defs>
+              <linearGradient id="ub_${uid}" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="${choco.bar1}" /><stop offset="100%" stop-color="${choco.bar2}" />
+              </linearGradient>
+            </defs>
+            <rect x="6" y="4" width="274" height="70" rx="12" fill="${choco.bar2}" stroke="${choco.barStroke}" stroke-width="2" />
+            ${[14, 104, 194].map((x) => `
+              <rect x="${x}" y="12" width="78" height="54" rx="7" fill="url(#ub_${uid})" stroke="${choco.barStroke}" stroke-width="1.5" />
+              <rect x="${x + 5}" y="17" width="68" height="44" rx="4" fill="none" stroke="rgba(255,255,255,0.28)" stroke-width="1.1" />
+              <text x="${x + 39}" y="44" text-anchor="middle" font-family="Georgia, serif" font-style="italic" font-weight="800" font-size="14" fill="${choco.barText}">${choco.shortBar}</text>
+            `).join('')}
+            <rect x="16" y="8" width="254" height="5" rx="2.5" fill="rgba(255,255,255,0.3)" />
+          </g>`;
+      }
+
+      function renderSelectedChocolates() {
+        const list = getActiveChocolates();
+        const packetStage = document.getElementById('milkyPacketStage');
+        const barBtn = document.getElementById('milkyBarBtn');
+        const promptEl = document.getElementById('milkyBarPrompt');
+        if (!packetStage || !barBtn) return;
+
+        packetStage.classList.toggle('single-choco', list.length === 1);
+        packetStage.innerHTML = list.map((choco, idx) => {
+          const cls = idx === 0 ? 'packet-item packet-top' : 'packet-item packet-bottom';
+          return `<div class="${cls}">
+            ${createPacketHalfSvg(choco, 'left', `p${idx}l_${choco.id}`)}
+            ${createPacketHalfSvg(choco, 'right', `p${idx}r_${choco.id}`)}
+          </div>`;
+        }).join('');
+
+        const svgH = list.length === 2 ? 160 : 82;
+        barBtn.innerHTML = `
+          <svg width="282" height="${svgH}" viewBox="0 0 286 ${svgH}" fill="none" xmlns="http://www.w3.org/2000/svg" style="max-width:86vw; height:auto;">
+            ${list.map((choco, idx) => buildUnwrappedRowSvg(choco, idx * 80, `bar_${idx}_${choco.id}`)).join('')}
+          </svg>`;
+
+        if (promptEl) {
+          const customPrompt = (state.textsConfig.p2SharePrompt || '').trim();
+          const autoNames = list.map((c) => c.name).join(' & ');
+          promptEl.textContent = customPrompt || `Tap to share ${autoNames} 🍫`;
+        }
+      }
+
+      function applyAllTexts() {
+        const t = Object.assign({}, DEFAULT_TEXTS, state.textsConfig || {});
+        document.title = t.pageTitle || DEFAULT_TEXTS.pageTitle;
+        const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+        setTxt('introTitleEl', t.introTitle);
+        setTxt('introSubEl', t.introSub);
+        setTxt('introReadyBtn', t.introCta);
+        setTxt('introMuteBtn', t.introMute);
+        setTxt('heartHint', t.heartHint);
+        setTxt('devilWarningPill', t.p2WrongMsg);
+        setTxt('p2QuestionEl', t.p2Question);
+        setTxt('p2SubEl', t.p2Sub);
+        const pwdIn = document.getElementById('passwordInput');
+        if (pwdIn) pwdIn.placeholder = t.p2Placeholder;
+        setTxt('pwdUnlockBtn', t.p2UnlockBtn);
+        setTxt('langBadge', t.p2LangBadge);
+        setTxt('p3QuoteText', t.p3Quote);
+        setTxt('realityBtn', t.p3Btn);
+        setTxt('p3DragHintEl', t.p3DragHint);
+        setTxt('p4SideTextP', t.p4SideText);
+        setTxt('zoomOutPopupBtn', t.p4ZoomPopup);
+        setTxt('zoomPopupSubEl', t.p4ZoomSub);
+        setTxt('p4FinalQuoteEl', t.p4FinalQuote);
+        setTxt('imaginationTitleEl', t.p4ImagTitle);
+        setTxt('imaginationYesBtn', t.p4ImagYes);
+        setTxt('imaginationNoBtn', t.p4ImagNo);
+        setTxt('imaginationTease', t.p4ImagTease);
+        setTxt('p5CaptionText', t.p5Caption);
+        setTxt('meetAgainBtn', t.p5MeetBtn);
+        setTxt('bookReplayBtn', t.bookReplay);
+
+        const bookTitleEl = document.getElementById('bookCoverTitleEl');
+        if (bookTitleEl) {
+          bookTitleEl.innerHTML = String(t.bookTitle || 'My\nImagination')
+            .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\n/g, '<br />');
+        }
+
+        // Proposal card default text (if not yet answered)
+        const propChoiceRow = document.getElementById('proposalChoiceRow');
+        if (propChoiceRow && propChoiceRow.style.display !== 'none') {
+          setTxt('proposalRingTag', t.propTag);
+          setTxt('proposalQTitle', t.propTitle);
+          setTxt('proposalQSub', t.propSub);
+        }
+        setTxt('proposalYesBtn', t.propYesBtn);
+        setTxt('proposalNoBtn', t.propNoBtn);
+        const replyIn = document.getElementById('proposalReplyInput');
+        if (replyIn) replyIn.placeholder = t.propReplyPlaceholder;
+        setTxt('proposalReplyBtn', t.propReplyBtn);
+
+        applyHeartAndBookNames();
+        updateRelationshipTimer();
+        renderSelectedChocolates();
       }
 
       if (state.customFaceDataUrl) {
@@ -3014,6 +3791,7 @@
         triggerHaptic([30, 40, 30]);
         soundIntroOverlay.classList.add('dismissed');
         audioManager.playPage(1);
+        trackActivity(1, 'Turned Sound ON 🔊 & Entered Page 1');
       });
 
       document.getElementById('introMuteBtn').addEventListener('click', () => {
@@ -3022,6 +3800,7 @@
         enableGyroscope();
         soundIntroOverlay.classList.add('dismissed');
         updateSoundBtnUI();
+        trackActivity(1, 'Entered Page 1 (Muted 🔇)');
       });
 
       /* ===================================================================
@@ -3053,7 +3832,8 @@
         tHoursEl.textContent = String(hours).padStart(2, '0');
         tMinsEl.textContent = String(mins).padStart(2, '0');
         tSecsEl.textContent = String(secs).padStart(2, '0');
-        p1TimerLabel.textContent = `Since our eyes first met • ${formatFriendlyDate(state.firstMetDate)} ✨`;
+        const prefix = (state.textsConfig && state.textsConfig.timerPrefix) || DEFAULT_TEXTS.timerPrefix;
+        p1TimerLabel.textContent = `${prefix} • ${formatFriendlyDate(state.firstMetDate)} ✨`;
       }
       updateRelationshipTimer();
       setInterval(updateRelationshipTimer, 1000);
@@ -3579,6 +4359,7 @@
         heartTriggered = true;
         // Authentic Android lub-dub, lub-dub Heartbeat Haptic Touch
         triggerHaptic([70, 90, 110, 260, 70, 90, 130]);
+        trackActivity(2, 'Page 1 → Touched Split Heart & Moon Burst 🌙', { immediate: true });
         splitHeart.classList.add('merged');
         heartHint.style.opacity = '0';
         p1TimerWrap.style.opacity = '0';
@@ -3792,6 +4573,7 @@
         if (validList.includes(val)) {
           dismissDevilEyes();
           triggerHaptic([35]);
+          trackActivity(2, `Page 2 → Unlocked Secret Gate with "${val}" 🍫`, { immediate: true });
           pwdErrorMsg.textContent = '';
           passwordInput.blur();
           assignLoveTargets('celebrate');
@@ -3802,10 +4584,11 @@
           setTimeout(() => { milkyBarWrap.classList.add('ready'); }, 650);
         } else {
           triggerHaptic([90, 60, 90]);
+          trackActivity(2, `Page 2 → Wrong nickname tried: "${val || '(empty)'}" 😈`);
           passwordInput.blur();
           passwordCard.classList.remove('devil-shake'); void passwordCard.offsetWidth;
           passwordCard.classList.add('devil-shake');
-          pwdErrorMsg.textContent = "Wrong name! Try again 😈";
+          pwdErrorMsg.textContent = (state.textsConfig && state.textsConfig.p2WrongMsg) || DEFAULT_TEXTS.p2WrongMsg;
           p2LoveCanvas.classList.add('devil-front');
           p2GateWrap.classList.add('dimmed-for-devil');
           devilWarningOverlay.classList.add('show');
@@ -3994,30 +4777,47 @@
             theatricalCtx.restore();
           }
 
-          // 3-Box Milky Bar + KitKat Chocolate Bars Shared Together
+          // Selected Chocolate Bar(s) Shared Together by Boy & Girl
           if (barAlpha > 0.01) {
+            const activeChocos = getActiveChocolates();
             const segW = isMobile ? 54 : 68, gap = 5, totW = segW * 3 + gap * 2;
             [leftEaten, midEaten, rightEaten].forEach((eaten, idx) => {
               if (eaten >= 0.98) return;
               const sx = midX - totW / 2 + idx * (segW + gap) + segW / 2;
               const sc = 1 - eaten * 0.45;
-              // Upper Row: Cream Milky Bar
-              theatricalCtx.save(); theatricalCtx.globalAlpha = barAlpha;
-              theatricalCtx.translate(sx, midY - 22); theatricalCtx.scale(sc, sc);
-              theatricalCtx.fillStyle = '#fdf4e3'; theatricalCtx.strokeStyle = '#c8b089'; theatricalCtx.lineWidth = 1.6;
-              theatricalCtx.beginPath(); theatricalCtx.roundRect(-segW / 2, -19, segW, 38, 6); theatricalCtx.fill(); theatricalCtx.stroke();
-              theatricalCtx.fillStyle = '#9c835c'; theatricalCtx.font = 'italic 700 10.5px Georgia, serif'; theatricalCtx.textAlign = 'center';
-              theatricalCtx.fillText('Milky', 0, -2); theatricalCtx.fillText('Bar', 0, 10);
-              theatricalCtx.restore();
-
-              // Lower Row: Milk Chocolate KitKat Finger
-              theatricalCtx.save(); theatricalCtx.globalAlpha = barAlpha;
-              theatricalCtx.translate(sx, midY + 22); theatricalCtx.scale(sc, sc);
-              theatricalCtx.fillStyle = '#5e270f'; theatricalCtx.strokeStyle = '#9a5330'; theatricalCtx.lineWidth = 1.6;
-              theatricalCtx.beginPath(); theatricalCtx.roundRect(-segW / 2, -17, segW, 34, 5); theatricalCtx.fill(); theatricalCtx.stroke();
-              theatricalCtx.fillStyle = '#e0ae86'; theatricalCtx.font = 'italic 800 11.5px Georgia, serif'; theatricalCtx.textAlign = 'center';
-              theatricalCtx.fillText('KitKat', 0, 4);
-              theatricalCtx.restore();
+              activeChocos.forEach((choco, rowIdx) => {
+                const rowY = activeChocos.length === 1 ? midY : (rowIdx === 0 ? midY - 22 : midY + 22);
+                theatricalCtx.save();
+                theatricalCtx.globalAlpha = barAlpha;
+                theatricalCtx.translate(sx, rowY);
+                theatricalCtx.scale(sc, sc);
+                if (choco.shape === 'ball') {
+                  theatricalCtx.fillStyle = choco.bar1;
+                  theatricalCtx.strokeStyle = choco.barStroke;
+                  theatricalCtx.lineWidth = 1.8;
+                  theatricalCtx.beginPath();
+                  theatricalCtx.arc(0, 0, 18, 0, Math.PI * 2);
+                  theatricalCtx.fill();
+                  theatricalCtx.stroke();
+                  theatricalCtx.fillStyle = choco.barText;
+                  theatricalCtx.font = 'italic 800 9.5px Georgia, serif';
+                  theatricalCtx.textAlign = 'center';
+                  theatricalCtx.fillText(choco.shortBar, 0, 3.5);
+                } else {
+                  theatricalCtx.fillStyle = choco.bar1;
+                  theatricalCtx.strokeStyle = choco.barStroke;
+                  theatricalCtx.lineWidth = 1.6;
+                  theatricalCtx.beginPath();
+                  theatricalCtx.roundRect(-segW / 2, -18, segW, 36, 6);
+                  theatricalCtx.fill();
+                  theatricalCtx.stroke();
+                  theatricalCtx.fillStyle = choco.barText;
+                  theatricalCtx.font = 'italic 800 11px Georgia, serif';
+                  theatricalCtx.textAlign = 'center';
+                  theatricalCtx.fillText(choco.shortBar, 0, 4);
+                }
+                theatricalCtx.restore();
+              });
             });
           }
 
@@ -4047,6 +4847,7 @@
         if (barClicked) return;
         barClicked = true;
         triggerHaptic([25, 80, 25]);
+        trackActivity(3, 'Page 2 → Shared Milky Bar & KitKat, Pulled Curtain to Page 3 🎭', { immediate: true });
         milkyBarPrompt.style.opacity = '0';
         milkyBarWrap.style.opacity = '0';
         milkyBarWrap.style.pointerEvents = 'none';
@@ -4087,6 +4888,10 @@
 
       function triggerEyeSecretTap(x, y) {
         triggerHaptic([25, 45, 35]);
+        mySessionLog.eyeTapCount = (mySessionLog.eyeTapCount || 0) + 1;
+        if (mySessionLog.eyeTapCount === 1 || mySessionLog.eyeTapCount % 3 === 0) {
+          trackActivity(3, `Page 3 → Tapped Floating Eyes (${mySessionLog.eyeTapCount}x) 👀✨`);
+        }
 
         // 1. Burst 10 glowing pearl-white & sapphire-blue mini hearts
         const icons = ['🤍', '💙', '✨', '🤍', '💙'];
@@ -4302,6 +5107,7 @@
       document.getElementById('realityBtn').addEventListener('click', () => {
         if (state.currentPage !== 3) return;
         triggerHaptic([35, 50, 45]);
+        trackActivity(4, 'Page 3 → Clicked REALITY & Entered 3D Moon Mosaic 🌕', { immediate: true });
         state.currentPage = 4;
         page3El.classList.add('warp-out');
         page4El.classList.add('active');
@@ -4468,6 +5274,7 @@
         if (p4Zoom <= 1.35 && !state.p4RevealTriggered) {
           state.p4RevealTriggered = true;
           triggerHaptic([40, 60, 80]);
+          trackActivity(4, 'Page 4 → Zoomed Out & Saw Moon Mosaic Face Reveal ✨', { immediate: true });
           dismissZoomPopup();
           p4SideText.style.opacity = '0';
           finalRevealBox.style.opacity = '1'; finalRevealBox.style.transform = 'translateY(0)';
@@ -4575,6 +5382,7 @@
 
       document.getElementById('imaginationNoBtn').addEventListener('click', () => {
         triggerHaptic([35, 45, 35]);
+        trackActivity(4, 'Page 4 → Tapped "No" on Imagination Popup 😌');
         imaginationCard.classList.remove('wiggle'); void imaginationCard.offsetWidth;
         imaginationCard.classList.add('wiggle');
         imaginationTease.classList.add('show');
@@ -4583,6 +5391,7 @@
       document.getElementById('imaginationYesBtn').addEventListener('click', () => {
         if (state.currentPage !== 4) return;
         triggerHaptic([45, 65, 90]);
+        trackActivity(5, 'Page 4 → Clicked YES to See His Imagination 👁️✨', { immediate: true });
         hideImaginationPopup();
         startPage5ImaginationFilm();
       });
@@ -4604,6 +5413,15 @@
       const bookDustCanvas = document.getElementById('bookDustCanvas');
       const bookDustCtx = bookDustCanvas.getContext('2d');
       const bookReplayBtn = document.getElementById('bookReplayBtn');
+      const proposalFinaleWrap = document.getElementById('proposalFinaleWrap');
+      const proposalRingTag = document.getElementById('proposalRingTag');
+      const proposalQTitle = document.getElementById('proposalQTitle');
+      const proposalQSub = document.getElementById('proposalQSub');
+      const proposalChoiceRow = document.getElementById('proposalChoiceRow');
+      const proposalReplyBox = document.getElementById('proposalReplyBox');
+      const proposalReplyInput = document.getElementById('proposalReplyInput');
+      const proposalSentNote = document.getElementById('proposalSentNote');
+      let bookFireworks = [];
 
       let p5Raf = null, bookDustRaf = null, p5MeetTimer = null;
       let p5Interactive = false, p5Zoom = 4.6, p5TargetZoom = 4.6, p5PanX = 0, p5PanY = 0, p5TargetPanX = 0, p5TargetPanY = 0;
@@ -4646,65 +5464,97 @@
       }
 
       function getP5MaxZoom(w = window.innerWidth, h = window.innerHeight) {
-        return Math.max(14, Math.min(160, getP5IdealZoom(w, h) * 2.1));
+        return Math.max(14, Math.min(140, getP5IdealZoom(w, h) * 1.65));
       }
 
-      function p5ZoomToSlider(z, maxZ = getP5MaxZoom()) {
+      function p5ZoomToSlider(z) {
+        const maxZ = getP5MaxZoom();
         const clamped = Math.max(P5_MIN_ZOOM, Math.min(maxZ, z));
         return (Math.log(clamped / P5_MIN_ZOOM) / Math.log(maxZ / P5_MIN_ZOOM)) * 100;
       }
 
-      function p5SliderToZoom(s, maxZ = getP5MaxZoom()) {
+      function p5SliderToZoom(s) {
+        const maxZ = getP5MaxZoom();
         const t = Math.max(0, Math.min(100, Number(s) || 0)) / 100;
         return P5_MIN_ZOOM * Math.pow(maxZ / P5_MIN_ZOOM, t);
       }
 
-      function easeInOutQuart(t) { return t < 0.5 ? 8 * t * t * t * t : 1 - Math.pow(-2 * t + 2, 4) / 2; }
+      function resizeP5Canvas() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const w = window.innerWidth, h = window.innerHeight;
+        p5Canvas.width = Math.floor(w * dpr);
+        p5Canvas.height = Math.floor(h * dpr);
+        p5Ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        return { w, h };
+      }
+
+      function clampP5Pan() {
+        const w = window.innerWidth, h = window.innerHeight;
+        const maxPanX = Math.max(0, w * 0.55 * Math.max(0, p5TargetZoom - 0.85));
+        const maxPanY = Math.max(0, h * 0.55 * Math.max(0, p5TargetZoom - 0.85));
+        p5TargetPanX = Math.max(-maxPanX, Math.min(maxPanX, p5TargetPanX));
+        p5TargetPanY = Math.max(-maxPanY, Math.min(maxPanY, p5TargetPanY));
+      }
+
+      function setP5TargetZoom(val) {
+        const maxZ = getP5MaxZoom();
+        const clamped = Math.max(P5_MIN_ZOOM, Math.min(maxZ, val));
+        p5TargetZoom = clamped;
+        if (clamped <= 1.05) {
+          p5TargetPanX = 0;
+          p5TargetPanY = 0;
+        } else {
+          clampP5Pan();
+        }
+        p5ZoomSlider.value = p5ZoomToSlider(clamped).toFixed(1);
+        p5ZoomLabel.textContent = `${clamped.toFixed(1)}x`;
+      }
+
+      function easeInOutQuart(t) {
+        return t < 0.5 ? 8 * t * t * t * t : 1 - Math.pow(-2 * t + 2, 4) / 2;
+      }
 
       function drawHerReflectionInLens(ctx, cx, cy, irisRadius, herSrc, zoom, idealZoom, reflectionAlpha = 1) {
-        if (reflectionAlpha <= 0.01) return;
+        if (reflectionAlpha <= 0.01 || irisRadius <= 0.2 || !herSrc) return;
         ctx.save();
         ctx.beginPath();
         ctx.arc(cx, cy, irisRadius, 0, Math.PI * 2);
         ctx.closePath();
         ctx.clip();
 
-        const hw = herSrc.naturalWidth || herSrc.width;
-        const hh = herSrc.naturalHeight || herSrc.height;
+        const hw = herSrc.naturalWidth || herSrc.width || 300;
+        const hh = herSrc.naturalHeight || herSrc.height || 380;
         const hScale = Math.max((irisRadius * 2.12) / hw, (irisRadius * 2.12) / hh);
         const dw = hw * hScale, dh = hh * hScale;
 
-        // Clarity scales logarithmically with zoom relative to idealZoom so tiny irises stay natural at 1x and crystal clear zoomed in
-        const logRatio = Math.log(Math.max(1, zoom)) / Math.log(Math.max(2, idealZoom));
-        const clarity = clamp01(logRatio * 1.15 - 0.12);
-        ctx.globalAlpha = reflectionAlpha * (0.62 + clarity * 0.38);
-
-        const angleRad = ((Number(state.pupilConfig.herAngle) || 0) * Math.PI) / 180;
+        const clarity = clamp01((Math.log(Math.max(1, zoom)) - Math.log(1.15)) / Math.max(0.4, Math.log(Math.max(2.2, idealZoom)) - Math.log(1.15)));
         ctx.save();
         ctx.translate(cx, cy);
+        const angleRad = ((Number(state.pupilConfig.herAngle) || 0) * Math.PI) / 180;
         if (angleRad) ctx.rotate(angleRad);
+        ctx.globalAlpha = reflectionAlpha * (0.68 + clarity * 0.32);
         ctx.drawImage(herSrc, -dw * 0.5, -dh * 0.5, dw, dh);
         ctx.restore();
 
-        // Soft feathered iris-ring edge blending
-        const feather = ctx.createRadialGradient(cx, cy, irisRadius * 0.54, cx, cy, irisRadius);
+        // Soft feathered iris-ring blending
+        const feather = ctx.createRadialGradient(cx, cy, irisRadius * 0.52, cx, cy, irisRadius);
         feather.addColorStop(0, 'rgba(6, 12, 26, 0)');
-        feather.addColorStop(0.78, `rgba(8, 18, 38, ${0.32 * (1 - clarity * 0.55)})`);
-        feather.addColorStop(1, 'rgba(4, 9, 20, 0.88)');
+        feather.addColorStop(0.78, `rgba(8, 18, 38, ${0.28 * (1 - clarity * 0.6)})`);
+        feather.addColorStop(1, 'rgba(4, 9, 20, 0.86)');
         ctx.globalAlpha = 1;
         ctx.fillStyle = feather;
         ctx.fillRect(cx - irisRadius, cy - irisRadius, irisRadius * 2, irisRadius * 2);
 
-        // Corneal glass catchlights (fade gently on deep zoom so her face is crisp & unobstructed)
-        const glareAlpha = (1 - clarity * 0.68) * 0.52;
+        // Corneal glass specular catchlights (soften on deep zoom for crystal-clear face)
+        const glareAlpha = (1 - clarity * 0.68) * 0.56;
         if (glareAlpha > 0.02) {
           ctx.fillStyle = `rgba(255, 252, 245, ${glareAlpha})`;
           ctx.beginPath();
-          ctx.ellipse(cx - irisRadius * 0.34, cy - irisRadius * 0.34, irisRadius * 0.2, irisRadius * 0.12, -0.55, 0, Math.PI * 2);
+          ctx.ellipse(cx - irisRadius * 0.34, cy - irisRadius * 0.34, irisRadius * 0.22, irisRadius * 0.13, -0.55, 0, Math.PI * 2);
           ctx.fill();
           ctx.fillStyle = `rgba(180, 215, 255, ${glareAlpha * 0.65})`;
           ctx.beginPath();
-          ctx.arc(cx + irisRadius * 0.36, cy + irisRadius * 0.28, irisRadius * 0.075, 0, Math.PI * 2);
+          ctx.arc(cx + irisRadius * 0.38, cy + irisRadius * 0.28, irisRadius * 0.08, 0, Math.PI * 2);
           ctx.fill();
         }
         ctx.restore();
@@ -4730,14 +5580,11 @@
         ctx.save();
         ctx.translate(w * 0.5 + panX, h * 0.5 + panY);
         ctx.scale(zoom, zoom);
-        // Smooth logarithmic centering onto pupil as camera zooms in
+        // Smooth logarithmic centering onto pupil as zoom increases
         const centerBias = clamp01(Math.log(Math.max(1, zoom)) / Math.log(Math.max(1.8, Math.min(4.2, idealZoom))));
         ctx.translate(-pupilLocalX * centerBias, -pupilLocalY * centerBias);
 
-        // Draw Boy's Eye / Portrait Photo
         ctx.drawImage(eyeSrc, -fitW * 0.5, -fitH * 0.5, fitW, fitH);
-
-        // Draw Her Photo inside his iris/pupil
         drawHerReflectionInLens(ctx, pupilLocalX, pupilLocalY, irisRadius, herSrc, zoom, idealZoom, reflectionAlpha);
         ctx.restore();
 
@@ -4747,33 +5594,6 @@
         vig.addColorStop(1, 'rgba(2, 5, 14, 0.82)');
         ctx.fillStyle = vig;
         ctx.fillRect(0, 0, w, h);
-      }
-
-      function clampP5Pan() {
-        const w = window.innerWidth, h = window.innerHeight;
-        const maxPanX = Math.max(0, w * 0.65 * Math.max(1, p5TargetZoom * 0.35));
-        const maxPanY = Math.max(0, h * 0.65 * Math.max(1, p5TargetZoom * 0.35));
-        p5TargetPanX = Math.max(-maxPanX, Math.min(maxPanX, p5TargetPanX));
-        p5TargetPanY = Math.max(-maxPanY, Math.min(maxPanY, p5TargetPanY));
-      }
-
-      function setP5TargetZoom(val) {
-        const maxZ = getP5MaxZoom();
-        const clamped = Math.max(P5_MIN_ZOOM, Math.min(maxZ, val));
-        p5TargetZoom = clamped;
-        if (clamped <= 1.05) { p5TargetPanX = 0; p5TargetPanY = 0; }
-        else clampP5Pan();
-        p5ZoomSlider.value = p5ZoomToSlider(clamped, maxZ).toFixed(1);
-        p5ZoomLabel.textContent = `${clamped.toFixed(1)}x`;
-      }
-
-      function resizeP5Canvas() {
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        const w = window.innerWidth, h = window.innerHeight;
-        p5Canvas.width = Math.floor(w * dpr);
-        p5Canvas.height = Math.floor(h * dpr);
-        p5Ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        return { w, h };
       }
 
       function startPage5ImaginationFilm() {
@@ -4790,6 +5610,7 @@
         p5MeetWrap.classList.remove('show');
         p5HudWrap.style.opacity = '0';
         p5HudWrap.style.pointerEvents = 'none';
+        resetProposalFinaleCard();
         bookClosingStage.classList.remove('active', 'turn-1', 'turn-2', 'closed');
         bookReplayBtn.classList.remove('show');
 
@@ -4871,7 +5692,7 @@
               p5Ctx.fillRect(0, 0, cw, ch);
             }
             if (t > 5.0 && !p5CaptionWrap.classList.contains('show')) {
-              p5CaptionText.textContent = 'Look closely into my eyes...';
+              p5CaptionText.textContent = (state.textsConfig && state.textsConfig.p5Caption) || DEFAULT_TEXTS.p5Caption;
               p5CaptionWrap.classList.add('show');
             }
           } else if (t < 12.3) {
@@ -4957,10 +5778,31 @@
         } else { p5Panning = false; p5PinchDist = null; }
       });
 
-      // ACT 5: 3D Luxury Book Closing ("My Imagination")
+      // ACT 5: 3D Luxury Book Closing ("My Imagination") + Celebratory Fireworks
+      function spawnProposalFireworks() {
+        const w = bookDustCanvas.width || window.innerWidth;
+        const h = bookDustCanvas.height || window.innerHeight;
+        for (let b = 0; b < 4; b++) {
+          const bx = w * (0.2 + Math.random() * 0.6);
+          const by = h * (0.16 + Math.random() * 0.34);
+          for (let i = 0; i < 36; i++) {
+            const ang = (i / 36) * Math.PI * 2 + Math.random() * 0.15;
+            const spd = 2.2 + Math.random() * 5.2;
+            bookFireworks.push({
+              x: bx, y: by, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 1.2,
+              life: 1, decay: 0.012 + Math.random() * 0.01,
+              r: 2 + Math.random() * 2.5,
+              color: i % 3 === 0 ? '#fff8ee' : (i % 3 === 1 ? '#fde68a' : '#84c1ff'),
+              heart: i % 7 === 0
+            });
+          }
+        }
+      }
+
       function startBookDust() {
         const w = bookDustCanvas.width = window.innerWidth;
         const h = bookDustCanvas.height = window.innerHeight;
+        bookFireworks = [];
         const motes = Array.from({ length: 55 }, () => ({
           x: Math.random() * w, y: Math.random() * h, r: Math.random() * 2.2 + 0.7,
           vx: (Math.random() - 0.5) * 0.35, vy: -0.25 - Math.random() * 0.55,
@@ -4976,18 +5818,82 @@
             bookDustCtx.fillStyle = m.color;
             bookDustCtx.beginPath(); bookDustCtx.arc(m.x, m.y, m.r, 0, Math.PI * 2); bookDustCtx.fill();
           }
+          for (let i = bookFireworks.length - 1; i >= 0; i--) {
+            const f = bookFireworks[i];
+            f.x += f.vx; f.y += f.vy; f.vy += 0.06; f.vx *= 0.985; f.life -= f.decay;
+            if (f.life <= 0) { bookFireworks.splice(i, 1); continue; }
+            bookDustCtx.globalAlpha = f.life;
+            if (f.heart) {
+              bookDustCtx.font = '14px sans-serif';
+              bookDustCtx.fillText(i % 2 === 0 ? '🤍' : '💙', f.x, f.y);
+            } else {
+              bookDustCtx.fillStyle = f.color;
+              bookDustCtx.beginPath(); bookDustCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2); bookDustCtx.fill();
+            }
+          }
           bookDustCtx.globalAlpha = 1;
           bookDustRaf = requestAnimationFrame(loop);
         }
         bookDustRaf = requestAnimationFrame(loop);
       }
 
+      function resetProposalFinaleCard() {
+        const t = Object.assign({}, DEFAULT_TEXTS, state.textsConfig || {});
+        bookClosingStage.classList.remove('ask-proposal');
+        proposalFinaleWrap.classList.remove('show');
+        proposalRingTag.textContent = t.propTag;
+        proposalQTitle.textContent = t.propTitle;
+        proposalQSub.textContent = t.propSub;
+        proposalChoiceRow.style.display = 'flex';
+        proposalReplyBox.classList.remove('show');
+        proposalReplyInput.value = '';
+        proposalSentNote.textContent = '';
+      }
+
+      document.getElementById('proposalYesBtn').addEventListener('click', () => {
+        const t = Object.assign({}, DEFAULT_TEXTS, state.textsConfig || {});
+        triggerHaptic([45, 55, 70, 55, 140]);
+        proposalChoiceRow.style.display = 'none';
+        proposalRingTag.textContent = t.propYesTag;
+        proposalQTitle.textContent = t.propYesTitle;
+        proposalQSub.textContent = t.propYesSub;
+        proposalReplyBox.classList.add('show');
+        spawnProposalFireworks();
+        setTimeout(spawnProposalFireworks, 900);
+        trackActivity(5, '💍 ACCEPTED PROPOSAL (YES 🤍💙)', { proposalAnswer: 'YES', immediate: true });
+      });
+
+      document.getElementById('proposalNoBtn').addEventListener('click', () => {
+        const t = Object.assign({}, DEFAULT_TEXTS, state.textsConfig || {});
+        triggerHaptic([35]);
+        proposalChoiceRow.style.display = 'none';
+        proposalRingTag.textContent = t.propNoTag;
+        proposalQTitle.textContent = t.propNoTitle;
+        proposalQSub.textContent = t.propNoSub;
+        proposalReplyBox.classList.add('show');
+        trackActivity(5, '💔 DECLINED PROPOSAL (NO)', { proposalAnswer: 'NO', immediate: true });
+      });
+
+      document.getElementById('proposalReplyBtn').addEventListener('click', () => {
+        const msg = (proposalReplyInput.value || '').trim();
+        if (!msg) {
+          proposalSentNote.textContent = 'Type a short message first ✨';
+          return;
+        }
+        triggerHaptic([25, 35]);
+        proposalSentNote.textContent = '✓ Your message has been saved for him 💌';
+        proposalReplyInput.blur();
+        trackActivity(5, `💌 Left a Reply: "${msg}"`, { proposalNote: msg, immediate: true });
+      });
+
       document.getElementById('meetAgainBtn').addEventListener('click', () => {
         triggerHaptic([40, 60, 70]);
+        trackActivity(5, 'Page 5 → Clicked "Meet you again ✨" & Closed Book 📖', { immediate: true });
         p5Interactive = false;
         p5MeetWrap.classList.remove('show');
         p5HudWrap.style.opacity = '0';
         p5HudWrap.style.pointerEvents = 'none';
+        resetProposalFinaleCard();
 
         try { bookSnapshotImg.src = p5Canvas.toDataURL('image/jpeg', 0.88); } catch (_) {}
         bookClosingStage.classList.add('active');
@@ -5001,8 +5907,11 @@
         }, 1480);
         setTimeout(() => {
           state.p5Animating = false;
+          bookClosingStage.classList.add('ask-proposal');
+          proposalFinaleWrap.classList.add('show');
           bookReplayBtn.classList.add('show');
-        }, 3300);
+          trackActivity(5, 'Page 5 → Viewing Final Proposal Question 💍', { immediate: true });
+        }, 3200);
       });
 
       /* Replay Full 5-Stage Journey */
@@ -5015,6 +5924,7 @@
         state.p5Animating = state.p4Animating = state.p3Animating = state.p2Animating = false;
         state.currentPage = 1; heartTriggered = false; barClicked = false;
         hideImaginationPopup();
+        resetProposalFinaleCard();
         bookClosingStage.classList.remove('active', 'turn-1', 'turn-2', 'closed');
         bookReplayBtn.classList.remove('show');
         page5El.classList.remove('active');
@@ -5059,6 +5969,341 @@
       const adminLoginErr = document.getElementById('adminLoginErr');
       const saveCloudBtn = document.getElementById('saveCloudBtn');
       const cloudStatusBadge = document.getElementById('cloudStatusBadge');
+      const cloudConfigInput = document.getElementById('cloudConfigInput');
+      const cloudSetupMsg = document.getElementById('cloudSetupMsg');
+      const trackerTabBtn = document.getElementById('trackerTabBtn');
+      const trackerHeroBox = document.getElementById('trackerHeroBox');
+      const trackerHeroTitle = document.getElementById('trackerHeroTitle');
+      const trackerHeroSub = document.getElementById('trackerHeroSub');
+      const trTotalVisits = document.getElementById('trTotalVisits');
+      const trMaxPage = document.getElementById('trMaxPage');
+      const trProposalStat = document.getElementById('trProposalStat');
+      const trackerSessionsList = document.getElementById('trackerSessionsList');
+      const clearTrackerLogsBtn = document.getElementById('clearTrackerLogsBtn');
+      const chocoPreviewRow = document.getElementById('chocoPreviewRow');
+      const chocoPrimaryGrid = document.getElementById('chocoPrimaryGrid');
+      const chocoSecondaryGrid = document.getElementById('chocoSecondaryGrid');
+      const allTextsEditorContainer = document.getElementById('allTextsEditorContainer');
+      let clearLogsArmed = false, clearLogsArmTimer = null;
+
+      function escapeHtmlStr(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function fmtClock(ts) {
+        if (!ts) return '';
+        const d = new Date(ts);
+        return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      }
+
+      function renderTrackerTab() {
+        if (!trackerSessionsList || !trackerHeroBox) return;
+        const sessions = Array.isArray(allTrackedSessions) ? allTrackedSessions : [];
+        const visitorSessions = sessions.filter((s) => !s.isAdmin);
+        const displayList = sessions.length ? sessions : [mySessionLog];
+
+        const answeredSession = displayList.find((s) => s.proposalAnswer === 'YES' || s.proposalAnswer === 'NO');
+        const maxPageEver = displayList.reduce((mx, s) => Math.max(mx, Number(s.maxPage) || 1), 1);
+
+        trTotalVisits.textContent = String(visitorSessions.length || displayList.length);
+        trMaxPage.textContent = `Page ${maxPageEver}/5`;
+
+        trackerHeroBox.classList.remove('answered-yes', 'answered-no');
+        if (answeredSession && answeredSession.proposalAnswer === 'YES') {
+          trackerHeroBox.classList.add('answered-yes');
+          trackerHeroTitle.textContent = '💍 SHE SAID YES! 🤍💙';
+          trackerHeroSub.textContent = answeredSession.proposalNote
+            ? `Message: "${answeredSession.proposalNote}"`
+            : `Accepted at ${fmtClock(answeredSession.updatedAt)} ✨`;
+          trProposalStat.textContent = 'YES 🤍💙';
+          if (trackerTabBtn) trackerTabBtn.innerHTML = '📊 Tracker<span class="tab-dot"></span>';
+        } else if (answeredSession && answeredSession.proposalAnswer === 'NO') {
+          trackerHeroBox.classList.add('answered-no');
+          trackerHeroTitle.textContent = '💔 Proposal Answer: NO';
+          trackerHeroSub.textContent = answeredSession.proposalNote
+            ? `Message: "${answeredSession.proposalNote}"`
+            : `Answered at ${fmtClock(answeredSession.updatedAt)}`;
+          trProposalStat.textContent = 'NO';
+          if (trackerTabBtn) trackerTabBtn.innerHTML = '📊 Tracker<span class="tab-dot" style="background:#ef4444;"></span>';
+        } else {
+          trackerHeroTitle.textContent = '⏳ Waiting for her answer...';
+          trackerHeroSub.textContent = `Latest step: ${displayList[0] ? (displayList[0].lastStep || 'Opened Website') : 'No visits yet'}`;
+          trProposalStat.textContent = 'Pending';
+          if (trackerTabBtn) trackerTabBtn.textContent = '📊 Tracker';
+        }
+
+        if (!displayList.length) {
+          trackerSessionsList.innerHTML = '<p class="modal-hint" style="text-align:center; padding:16px 0;">No visits recorded yet.</p>';
+          return;
+        }
+
+        trackerSessionsList.innerHTML = displayList.slice(0, 15).map((s) => {
+          const ansPill = s.proposalAnswer === 'YES'
+            ? '<span class="tracker-pill yes">💍 YES</span>'
+            : (s.proposalAnswer === 'NO' ? '<span class="tracker-pill no">💔 NO</span>' : '');
+          const adminPill = s.isAdmin ? '<span class="tracker-pill admin">🔐 Admin</span>' : '';
+          const events = Array.isArray(s.events) ? s.events.slice(-12).reverse() : [];
+          const noteHtml = s.proposalNote
+            ? `<div class="tracker-reply-quote">💌 "${escapeHtmlStr(s.proposalNote)}"</div>`
+            : '';
+          return `
+            <div class="tracker-session-card">
+              <div class="tracker-session-head">
+                <div style="display:flex; align-items:center; gap:5px; flex-wrap:wrap;">
+                  <strong style="font-size:12.5px; color:#0f2347;">${escapeHtmlStr(s.device || '📱 Visitor')}</strong>
+                  <span class="tracker-pill">Page ${Number(s.maxPage) || 1}/5</span>
+                  ${ansPill}${adminPill}
+                </div>
+                <span class="tracker-ev-time">${fmtClock(s.updatedAt)}</span>
+              </div>
+              <ul class="tracker-events-list">
+                ${events.map((ev) => `
+                  <li class="tracker-event-item">
+                    <span class="tracker-ev-time">${fmtClock(ev.time)}</span>
+                    <span>${escapeHtmlStr(ev.label)}</span>
+                  </li>
+                `).join('')}
+              </ul>
+              ${noteHtml}
+            </div>`;
+        }).join('');
+      }
+
+      if (clearTrackerLogsBtn) {
+        clearTrackerLogsBtn.addEventListener('click', async () => {
+          if (!clearLogsArmed) {
+            clearLogsArmed = true;
+            clearTrackerLogsBtn.textContent = 'Tap again to confirm';
+            if (clearLogsArmTimer) clearTimeout(clearLogsArmTimer);
+            clearLogsArmTimer = setTimeout(() => {
+              clearLogsArmed = false;
+              clearTrackerLogsBtn.textContent = 'Clear Logs';
+            }, 3000);
+            return;
+          }
+          clearLogsArmed = false;
+          if (clearLogsArmTimer) clearTimeout(clearLogsArmTimer);
+          clearTrackerLogsBtn.textContent = 'Clear Logs';
+          allTrackedSessions = [];
+          if (window.__cloudSync && window.__cloudSync.clearActivityLogs) {
+            await window.__cloudSync.clearActivityLogs();
+          }
+          renderTrackerTab();
+        });
+      }
+
+      /* ==================== ADMIN CHOCOLATE PICKER UI ==================== */
+      function renderChocolatePickerUI() {
+        if (!chocoPrimaryGrid || !chocoSecondaryGrid || !chocoPreviewRow) return;
+        const activeList = getActiveChocolates();
+        chocoPreviewRow.innerHTML = activeList.map((c, idx) => createWholePacketPreviewSvg(c, `prev_${idx}_${c.id}`)).join('');
+
+        chocoPrimaryGrid.innerHTML = CHOCOLATE_CATALOG.map((c) => {
+          const sel = state.chocolateConfig.primary === c.id;
+          return `
+            <button type="button" class="choco-option-card ${sel ? 'selected' : ''}" data-slot="primary" data-id="${c.id}">
+              <span class="choco-swatch" style="background:linear-gradient(135deg, ${c.wrap1}, ${c.crimp});"></span>
+              <span class="choco-opt-meta">
+                <span class="choco-opt-name">${c.name}</span>
+                <span class="choco-opt-sub">${c.sub}</span>
+              </span>
+            </button>`;
+        }).join('');
+
+        const noneSelected = !state.chocolateConfig.secondary || state.chocolateConfig.secondary === 'none';
+        chocoSecondaryGrid.innerHTML = `
+          <button type="button" class="choco-option-card ${noneSelected ? 'selected' : ''}" data-slot="secondary" data-id="none">
+            <span class="choco-swatch" style="background:linear-gradient(135deg, #e2e8f0, #94a3b8);"></span>
+            <span class="choco-opt-meta">
+              <span class="choco-opt-name">None (Single)</span>
+              <span class="choco-opt-sub">Only 1 chocolate</span>
+            </span>
+          </button>` + CHOCOLATE_CATALOG.map((c) => {
+          const sel = state.chocolateConfig.secondary === c.id;
+          return `
+            <button type="button" class="choco-option-card ${sel ? 'selected' : ''}" data-slot="secondary" data-id="${c.id}">
+              <span class="choco-swatch" style="background:linear-gradient(135deg, ${c.wrap1}, ${c.crimp});"></span>
+              <span class="choco-opt-meta">
+                <span class="choco-opt-name">${c.name}</span>
+                <span class="choco-opt-sub">${c.sub}</span>
+              </span>
+            </button>`;
+        }).join('');
+
+        [chocoPrimaryGrid, chocoSecondaryGrid].forEach((grid) => {
+          grid.querySelectorAll('.choco-option-card').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              state.chocolateConfig[btn.dataset.slot] = btn.dataset.id;
+              renderSelectedChocolates();
+              renderChocolatePickerUI();
+            });
+          });
+        });
+      }
+
+      /* ==================== ADMIN FULL WEBSITE TEXT EDITOR UI ==================== */
+      const TEXT_EDITOR_GROUPS = [
+        {
+          title: "🔊 Opening Sound Screen & Browser Title",
+          fields: [
+            { key: "pageTitle", label: "Browser Tab Title" },
+            { key: "introTitle", label: "Sound Screen Heading" },
+            { key: "introSub", label: "Sound Screen Subtitle" },
+            { key: "introCta", label: "Start Button Text" },
+            { key: "introMute", label: "Mute Link Text" }
+          ]
+        },
+        {
+          title: "🌙 Page 1 — Celestial Heart & Timer",
+          fields: [
+            { key: "timerPrefix", label: "Timer Top Line (before Date)" },
+            { key: "heartHint", label: "Text Below Split Heart" }
+          ]
+        },
+        {
+          title: "🍫 Page 2 — Secret Gate & Chocolates",
+          fields: [
+            { key: "p2Question", label: "Secret Question Heading" },
+            { key: "p2Sub", label: "Question Subtitle" },
+            { key: "p2Placeholder", label: "Input Box Placeholder" },
+            { key: "p2UnlockBtn", label: "Unlock Button Text" },
+            { key: "p2WrongMsg", label: "Wrong Password Warning" },
+            { key: "p2LangBadge", label: "Bottom Language Badge" },
+            { key: "p2SharePrompt", label: "Tap Chocolate Prompt (leave blank for Auto)" }
+          ]
+        },
+        {
+          title: "👀 Page 3 — Universe & Floating Eyes",
+          fields: [
+            { key: "p3Quote", label: "Center Glass Box Message", multiline: true },
+            { key: "p3Btn", label: "Reality Button Text" },
+            { key: "p3DragHint", label: "Bottom Drag/Tap Hint" }
+          ]
+        },
+        {
+          title: "🌕 Page 4 — 3D Moon Mosaic & Side Popup",
+          fields: [
+            { key: "p4SideText", label: "Top/Side Poetic Text" },
+            { key: "p4ZoomPopup", label: "5-Second Zoom Out Popup" },
+            { key: "p4ZoomSub", label: "Zoom Popup Helper Line" },
+            { key: "p4FinalQuote", label: "Zoom-Out Final Reveal Quote", multiline: true },
+            { key: "p4ImagTitle", label: "Imagination Side Popup Question" },
+            { key: "p4ImagYes", label: "Imagination YES Button" },
+            { key: "p4ImagNo", label: "Imagination NO Button" },
+            { key: "p4ImagTease", label: "Imagination Tease Text (when NO clicked)" }
+          ]
+        },
+        {
+          title: "📖 Page 5 — His Imagination & 3D Book",
+          fields: [
+            { key: "p5Caption", label: "Eye Reveal Caption" },
+            { key: "p5MeetBtn", label: "Book Close Button Text" },
+            { key: "bookTitle", label: "Book Front Cover Big Title (Enter for 2 lines)", multiline: true },
+            { key: "bookReplay", label: "Bottom Replay Button" }
+          ]
+        },
+        {
+          title: "💍 Grand Finale — Proposal YES / NO Card",
+          fields: [
+            { key: "propTag", label: "Top Tag Line" },
+            { key: "propTitle", label: "Main Proposal Question" },
+            { key: "propSub", label: "Proposal Subtitle", multiline: true },
+            { key: "propYesBtn", label: "YES Button Text" },
+            { key: "propNoBtn", label: "NO Button Text" },
+            { key: "propYesTag", label: "After YES — Top Tag" },
+            { key: "propYesTitle", label: "After YES — Celebration Heading" },
+            { key: "propYesSub", label: "After YES — Subtitle", multiline: true },
+            { key: "propNoTag", label: "After NO — Top Tag" },
+            { key: "propNoTitle", label: "After NO — Heading" },
+            { key: "propNoSub", label: "After NO — Subtitle", multiline: true },
+            { key: "propReplyPlaceholder", label: "Her Reply Input Placeholder" },
+            { key: "propReplyBtn", label: "Send Reply Button Text" }
+          ]
+        }
+      ];
+
+      function renderAllTextsEditorUI() {
+        if (!allTextsEditorContainer) return;
+        allTextsEditorContainer.innerHTML = TEXT_EDITOR_GROUPS.map((grp) => `
+          <div class="text-group-card">
+            <div class="text-group-title">${grp.title}</div>
+            ${grp.fields.map((f) => {
+              const val = state.textsConfig[f.key] ?? DEFAULT_TEXTS[f.key] ?? '';
+              return `
+                <div class="text-field-row">
+                  <label class="text-field-lbl">${f.label}</label>
+                  ${f.multiline
+                    ? `<textarea class="text-edit-input" rows="2" data-text-key="${f.key}">${escapeHtmlStr(val)}</textarea>`
+                    : `<input type="text" class="text-edit-input" data-text-key="${f.key}" value="${escapeHtmlStr(val)}" />`}
+                </div>`;
+            }).join('')}
+          </div>
+        `).join('');
+
+        allTextsEditorContainer.querySelectorAll('[data-text-key]').forEach((el) => {
+          el.addEventListener('input', () => {
+            state.textsConfig[el.dataset.textKey] = el.value;
+            applyAllTexts();
+          });
+        });
+      }
+
+      document.getElementById('resetTextsBtn').addEventListener('click', () => {
+        state.textsConfig = Object.assign({}, DEFAULT_TEXTS);
+        applyAllTexts();
+        renderAllTextsEditorUI();
+        exportStatusMsg.style.color = '#163c8c';
+        exportStatusMsg.textContent = '✓ All texts reset to original defaults.';
+      });
+
+      document.getElementById('connectCloudConfigBtn').addEventListener('click', async () => {
+        const raw = (cloudConfigInput.value || '').trim();
+        if (!raw) {
+          cloudSetupMsg.style.color = '#dc2626';
+          cloudSetupMsg.textContent = 'Please paste your Cloud Config JSON first.';
+          return;
+        }
+        try {
+          // Support both strict JSON and JS object snippet copied directly from console
+          let parsed = null;
+          try {
+            parsed = JSON.parse(raw);
+          } catch (_) {
+            const match = raw.match(/\{[\s\S]*\}/);
+            if (!match) throw new Error('Invalid config object');
+            const jsonified = match[0]
+              .replace(/([{,]\s*)([a-zA-Z0-9_]+)\s*:/g, '$1"$2":')
+              .replace(/'/g, '"')
+              .replace(/,\s*}/g, '}');
+            parsed = JSON.parse(jsonified);
+          }
+          if (!parsed || !parsed.apiKey || !parsed.projectId) {
+            throw new Error('Config must include apiKey and projectId.');
+          }
+          cloudSetupMsg.style.color = '#2563eb';
+          cloudSetupMsg.textContent = 'Connecting to cloud...';
+          if (window.__cloudSync && window.__cloudSync.connectExternalConfig) {
+            await window.__cloudSync.connectExternalConfig(parsed);
+            cloudSetupMsg.style.color = '#15803d';
+            cloudSetupMsg.textContent = '✓ Connected! Now click "⬇ Export", rename to index.html, and upload to Netlify — Live Save & Tracker will work permanently!';
+          }
+        } catch (err) {
+          cloudSetupMsg.style.color = '#dc2626';
+          cloudSetupMsg.textContent = `Invalid config: ${(err && err.message) || 'Check JSON format'}`;
+        }
+      });
+
+      document.getElementById('clearCloudConfigBtn').addEventListener('click', () => {
+        cloudConfigInput.value = '';
+        cloudSetupMsg.textContent = '';
+        if (window.__cloudSync && window.__cloudSync.setManualConfig) {
+          window.__cloudSync.setManualConfig(null);
+        }
+      });
 
       // Tab Switching
       document.querySelectorAll('.modal-tab-btn').forEach((btn) => {
@@ -5311,8 +6556,15 @@
         }
         syncModalPupilInputs();
         renderEyeThumbs();
+        renderChocolatePickerUI();
+        renderAllTextsEditorUI();
         renderMusicManagerCards();
         drawPupilAlignmentPreview();
+        renderTrackerTab();
+        if (window.__cloudSync && window.__cloudSync.getManualConfig) {
+          const mc = window.__cloudSync.getManualConfig();
+          if (mc && !cloudConfigInput.value) cloudConfigInput.value = JSON.stringify(mc, null, 2);
+        }
       }
 
       if (openCustomizeBtn) {
@@ -5334,6 +6586,8 @@
         const expected = (state.adminPassword || '1234').trim();
         if (entered === expected) {
           triggerHaptic([30]);
+          mySessionLog.isAdmin = true;
+          pushSessionToCloud(false);
           adminLoginModal.classList.remove('open');
           adminLoginInput.blur();
           openAdminPanel();
@@ -5360,6 +6614,13 @@
         if (!cloudStatusBadge) return;
         cloudStatusBadge.classList.toggle('live', !!isLive);
         cloudStatusBadge.textContent = labelText || (isLive ? '🟢 Live Cloud Sync' : '⚪ Offline Mode');
+        if (isLive) pushSessionToCloud(true);
+      };
+
+      window.__onActivityUpdate = (sessions) => {
+        if (!Array.isArray(sessions)) return;
+        allTrackedSessions = sessions;
+        renderTrackerTab();
       };
 
       window.__applyCloudState = (payload) => {
@@ -5367,6 +6628,8 @@
         const s = payload.settings || {};
         if (typeof s.adminPassword === 'string' && s.adminPassword.trim()) state.adminPassword = s.adminPassword.trim();
         if (s.namesConfig) state.namesConfig = Object.assign({ left: 'V', right: 'K', bookSub: 'V ♥ K • Written in the Moon & Stars' }, s.namesConfig);
+        if (s.chocolateConfig) state.chocolateConfig = Object.assign({ primary: 'milky_cube', secondary: 'kitkat' }, s.chocolateConfig);
+        if (s.textsConfig) state.textsConfig = Object.assign({}, DEFAULT_TEXTS, s.textsConfig);
         if (s.pupilConfig) state.pupilConfig = Object.assign({ x: 50, y: 50, r: 22, targetZoom: 0, herAngle: 0 }, s.pupilConfig);
         if (s.mosaicDetail) state.mosaicDetail = s.mosaicDetail;
         if (Array.isArray(s.acceptedPasswords) && s.acceptedPasswords.length) state.acceptedPasswords = [...s.acceptedPasswords];
@@ -5407,6 +6670,7 @@
 
         applyHeartAndBookNames();
         updateRelationshipTimer();
+        applyAllTexts();
       };
 
       /* Save Permanently to Cloud Storage */
@@ -5426,8 +6690,7 @@
             exportStatusMsg.textContent = msg;
           });
 
-          applyHeartAndBookNames();
-          updateRelationshipTimer();
+          applyAllTexts();
           if (state.currentPage === 3) initPage3UniverseAndEyes();
           if (state.currentPage === 4) buildWebGL3DMoonMosaic();
 
@@ -5991,6 +7254,8 @@
       const EMBEDDED_HER_IN_EYE_PHOTO = ${JSON.stringify(state.herInEyeDataUrl)};
       const EMBEDDED_PUPIL_CONFIG = ${JSON.stringify(state.pupilConfig)};
       const EMBEDDED_NAMES_CONFIG = ${JSON.stringify(state.namesConfig)};
+      const EMBEDDED_CHOCOLATES = ${JSON.stringify(state.chocolateConfig)};
+      const EMBEDDED_TEXTS = ${JSON.stringify(state.textsConfig)};
       const EMBEDDED_ADMIN_PASSWORD = ${JSON.stringify(state.adminPassword)};
       const EMBEDDED_MOSAIC_DETAIL = ${JSON.stringify(state.mosaicDetail)};
       const EMBEDDED_PASSWORDS = ${JSON.stringify(state.acceptedPasswords)};
@@ -6001,15 +7266,27 @@
 
           html = html.replace(/\/\*__EXPORT_CONFIG_START__\*\/[\s\S]*?\/\*__EXPORT_CONFIG_END__\*\//, () => configReplacement);
 
+          const manualCloud = (window.__cloudSync && window.__cloudSync.getManualConfig) ? window.__cloudSync.getManualConfig() : null;
+          if (manualCloud) {
+            const cStart = '/*__CLOUD_CONFIG_' + 'START__*/';
+            const cEnd = '/*__CLOUD_CONFIG_' + 'END__*/';
+            const cloudReplacement = `${cStart}\n    const EXTERNAL_CLOUD_CONFIG = ${JSON.stringify(manualCloud)};\n    ${cEnd}`;
+            html = html.replace(/\/\*__CLOUD_CONFIG_START__\*\/[\s\S]*?\/\*__CLOUD_CONFIG_END__\*\//, () => cloudReplacement);
+          }
+
           const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
           const mb = (blob.size / (1024 * 1024)).toFixed(2);
           const url = URL.createObjectURL(blob);
           const a = document.createElement('a');
-          a.href = url; a.download = 'my_imagination_proposal.html';
+          a.href = url; a.download = 'index.html';
           document.body.appendChild(a); a.click(); document.body.removeChild(a);
           setTimeout(() => URL.revokeObjectURL(url), 1500);
-          exportStatusMsg.textContent = `✓ Downloaded "my_imagination_proposal.html" (${mb} MB) — 100% offline ready!`;
+          exportStatusMsg.style.color = '#15803d';
+          exportStatusMsg.textContent = manualCloud
+            ? `✓ Downloaded "index.html" (${mb} MB) with Live Cloud + Tracker enabled! Upload directly to Netlify.`
+            : `✓ Downloaded "index.html" (${mb} MB) — ready to host!`;
         } catch (_) {
+          exportStatusMsg.style.color = '#dc2626';
           exportStatusMsg.textContent = 'Export failed. Try smaller audio/image files.';
         }
       });
@@ -6031,7 +7308,7 @@
       });
 
       function boot() {
-        applyHeartAndBookNames();
+        applyAllTexts();
         initPage1Scene();
         animatePage1();
         updateSoundBtnUI();
@@ -6049,11 +7326,13 @@
     import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
     import { getFirestore, doc, setDoc, deleteDoc, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
-    // Optional: When hosting on Netlify outside this preview, paste your free project's config object below:
+    /*__CLOUD_CONFIG_START__*/
     const EXTERNAL_CLOUD_CONFIG = null;
+    /*__CLOUD_CONFIG_END__*/
 
     const appId = typeof __app_id !== 'undefined' ? __app_id : 'celestial-moon-proposal';
     const rawConfig = typeof __firebase_config !== 'undefined' ? __firebase_config : EXTERNAL_CLOUD_CONFIG;
+    let manualExternalConfig = EXTERNAL_CLOUD_CONFIG;
     let parsedConfig = null;
     try {
       parsedConfig = typeof rawConfig === 'string' ? JSON.parse(rawConfig) : rawConfig;
@@ -6062,6 +7341,7 @@
     }
 
     const COLLECTION_NAME = 'proposal_site';
+    const ACTIVITY_COLLECTION = 'proposal_activity';
     const CHUNK_SIZE = 420000; // Strictly keeps every document well below the 1MB Firestore limit
     const MAX_AUDIO_CHUNKS = 10; // ~3.1 MB max per audio track
 
@@ -6069,6 +7349,10 @@
     let currentUser = null;
     let ready = false;
     let knownDocIds = new Set();
+    let knownActivityIds = new Set();
+    let unsubSite = null;
+    let unsubActivity = null;
+    let appCounter = 0;
 
     function shrinkDataUrlIfNeeded(dataUrl, maxChars = 680000) {
       return new Promise((resolve) => {
@@ -6103,18 +7387,31 @@
       return doc(db, 'artifacts', appId, 'public', 'data', COLLECTION_NAME, docId);
     }
 
-    async function initCloudSync() {
-      if (!parsedConfig) {
-        if (window.__onCloudStatusChange) window.__onCloudStatusChange(false, '⚪ Local Mode (Export)');
+    function getActivityColRef() {
+      return collection(db, 'artifacts', appId, 'public', 'data', ACTIVITY_COLLECTION);
+    }
+
+    function getActivityDocRef(docId) {
+      return doc(db, 'artifacts', appId, 'public', 'data', ACTIVITY_COLLECTION, docId);
+    }
+
+    async function initCloudSync(overrideConfig = null) {
+      const cfgToUse = overrideConfig || parsedConfig;
+      if (!cfgToUse) {
+        if (window.__onCloudStatusChange) window.__onCloudStatusChange(false, '⚪ Local Mode (Add Cloud in Details)');
         return;
       }
       try {
-        const app = initializeApp(parsedConfig);
+        if (unsubSite) { unsubSite(); unsubSite = null; }
+        if (unsubActivity) { unsubActivity(); unsubActivity = null; }
+
+        appCounter += 1;
+        const app = initializeApp(cfgToUse, `proposal_cloud_${appCounter}`);
         const auth = getAuth(app);
         db = getFirestore(app);
 
         // RULE 3: Authenticate FIRST and await before any Firestore operation
-        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+        if (!overrideConfig && typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
           await signInWithCustomToken(auth, __initial_auth_token);
         } else {
           await signInAnonymously(auth);
@@ -6129,7 +7426,7 @@
         if (window.__onCloudStatusChange) window.__onCloudStatusChange(true, '🟢 Live Cloud Sync');
 
         // RULE 1 & RULE 2: Simple collection listener on strict public path with error callback
-        onSnapshot(
+        unsubSite = onSnapshot(
           getSiteColRef(),
           (snapshot) => {
             if (!currentUser) return;
@@ -6188,14 +7485,69 @@
             if (window.__onCloudStatusChange) window.__onCloudStatusChange(false, '⚠ Sync Paused');
           }
         );
+
+        // Live Visitor & Proposal Activity Tracker Listener (RULE 1, 2, 3 compliant)
+        unsubActivity = onSnapshot(
+          getActivityColRef(),
+          (snapshot) => {
+            if (!currentUser) return;
+            const sessions = [];
+            knownActivityIds = new Set();
+            snapshot.forEach((docSnap) => {
+              knownActivityIds.add(docSnap.id);
+              const data = docSnap.data();
+              if (data) sessions.push(data);
+            });
+            sessions.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+            if (window.__onActivityUpdate) window.__onActivityUpdate(sessions);
+          },
+          (err) => {
+            console.error('Activity listener error:', err);
+          }
+        );
       } catch (err) {
         console.error('Cloud init failed:', err);
         if (window.__onCloudStatusChange) window.__onCloudStatusChange(false, '⚪ Offline Mode');
+        if (overrideConfig) throw err;
       }
     }
 
     window.__cloudSync = {
       isReady: () => ready && !!currentUser && !!db,
+      getManualConfig: () => manualExternalConfig,
+      setManualConfig: (cfg) => { manualExternalConfig = cfg; },
+
+      async connectExternalConfig(cfg) {
+        manualExternalConfig = cfg;
+        parsedConfig = cfg;
+        await initCloudSync(cfg);
+      },
+
+      async logSession(sessionObj) {
+        if (!currentUser || !db || !sessionObj || !sessionObj.sessionId) return;
+        const safePayload = {
+          sessionId: String(sessionObj.sessionId),
+          device: String(sessionObj.device || '📱 Visitor'),
+          startedAt: Number(sessionObj.startedAt) || Date.now(),
+          updatedAt: Number(sessionObj.updatedAt) || Date.now(),
+          maxPage: Number(sessionObj.maxPage) || 1,
+          lastStep: String(sessionObj.lastStep || ''),
+          proposalAnswer: String(sessionObj.proposalAnswer || ''),
+          proposalNote: String(sessionObj.proposalNote || ''),
+          eyeTapCount: Number(sessionObj.eyeTapCount) || 0,
+          isAdmin: !!sessionObj.isAdmin,
+          events: Array.isArray(sessionObj.events) ? sessionObj.events.slice(-40) : []
+        };
+        await setDoc(getActivityDocRef(safePayload.sessionId), safePayload);
+      },
+
+      async clearActivityLogs() {
+        if (!currentUser || !db) return;
+        for (const docId of knownActivityIds) {
+          try { await deleteDoc(getActivityDocRef(docId)); } catch (_) {}
+        }
+        knownActivityIds = new Set();
+      },
 
       async saveAll(stateObj, onProgress) {
         if (!currentUser || !db) throw new Error('Cloud storage is not authenticated.');
@@ -6276,6 +7628,8 @@
         await setDoc(getSiteDocRef('settings'), {
           adminPassword: (stateObj.adminPassword || '1234').trim() || '1234',
           namesConfig: stateObj.namesConfig,
+          chocolateConfig: stateObj.chocolateConfig,
+          textsConfig: stateObj.textsConfig,
           pupilConfig: stateObj.pupilConfig,
           mosaicDetail: stateObj.mosaicDetail,
           acceptedPasswords: stateObj.acceptedPasswords,
