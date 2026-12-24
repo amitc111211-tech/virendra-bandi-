@@ -6557,13 +6557,88 @@
         img.src = url;
       }
 
+      /* Fast IndexedDB Local Cache (Instant refresh load + offline safety; Cloud always wins when newer) */
+      const LOCAL_DB_NAME = 'celestial_proposal_cache_v2';
+      const LOCAL_DB_STORE = 'site_cache';
+      let isSavingToCloud = false;
+      let lastSyncedUpdatedAt = 0;
+      let lastCloudErrorMsg = '';
+
+      function openLocalCacheDB() {
+        return new Promise((resolve, reject) => {
+          try {
+            if (!window.indexedDB) { reject(new Error('No IndexedDB')); return; }
+            const req = indexedDB.open(LOCAL_DB_NAME, 1);
+            req.onupgradeneeded = () => {
+              const db = req.result;
+              if (!db.objectStoreNames.contains(LOCAL_DB_STORE)) db.createObjectStore(LOCAL_DB_STORE);
+            };
+            req.onsuccess = () => resolve(req.result);
+            req.onerror = () => reject(req.error);
+          } catch (e) { reject(e); }
+        });
+      }
+
+      async function saveLocalCache(payload) {
+        try {
+          const idb = await openLocalCacheDB();
+          await new Promise((resolve, reject) => {
+            const tx = idb.transaction(LOCAL_DB_STORE, 'readwrite');
+            tx.objectStore(LOCAL_DB_STORE).put(payload, 'latest');
+            tx.oncomplete = () => resolve();
+            tx.onerror = () => reject(tx.error);
+          });
+        } catch (_) {}
+      }
+
+      async function loadLocalCache() {
+        try {
+          const idb = await openLocalCacheDB();
+          return await new Promise((resolve) => {
+            const tx = idb.transaction(LOCAL_DB_STORE, 'readonly');
+            const req = tx.objectStore(LOCAL_DB_STORE).get('latest');
+            req.onsuccess = () => resolve(req.result || null);
+            req.onerror = () => resolve(null);
+          });
+        } catch (_) { return null; }
+      }
+
+      function buildSnapshotPayloadFromState(ts = Date.now()) {
+        return {
+          source: 'local',
+          updatedAt: ts,
+          settings: {
+            adminPassword: state.adminPassword,
+            namesConfig: JSON.parse(JSON.stringify(state.namesConfig)),
+            chocolateConfig: JSON.parse(JSON.stringify(state.chocolateConfig)),
+            textsConfig: JSON.parse(JSON.stringify(state.textsConfig)),
+            pupilConfig: JSON.parse(JSON.stringify(state.pupilConfig)),
+            mosaicDetail: state.mosaicDetail,
+            acceptedPasswords: [...state.acceptedPasswords],
+            firstMetDate: state.firstMetDate,
+            eyeOneLiners: [...state.eyeOneLiners],
+            updatedAt: ts
+          },
+          eyePhotos: [...state.customEyeDataUrls],
+          facePhoto: state.customFaceDataUrl || '',
+          myEyePhoto: state.myEyeDataUrl || '',
+          herInEyePhoto: state.herInEyeDataUrl || '',
+          pageMusic: JSON.parse(JSON.stringify(state.pageMusic))
+        };
+      }
+
       window.__onCloudStatusChange = (isLive, labelText, detailErr) => {
+        lastCloudErrorMsg = isLive ? '' : (detailErr || '');
         if (!cloudStatusBadge) return;
         cloudStatusBadge.classList.toggle('live', !!isLive);
         cloudStatusBadge.textContent = labelText || (isLive ? '🟢 Live Cloud Sync' : '⚪ Offline Mode');
         if (detailErr && cloudSetupMsg) {
           cloudSetupMsg.style.color = '#dc2626';
           cloudSetupMsg.textContent = detailErr;
+        }
+        if (detailErr && customizeModal.classList.contains('open') && exportStatusMsg && !isSavingToCloud) {
+          exportStatusMsg.style.color = '#dc2626';
+          exportStatusMsg.textContent = detailErr;
         }
         if (isLive) pushSessionToCloud(true);
       };
@@ -6576,8 +6651,18 @@
 
       window.__applyCloudState = (payload) => {
         if (!payload) return;
-        if (hasHydratedFromCloud && customizeModal.classList.contains('open') && adminHasUnsavedEdits) return;
-        hasHydratedFromCloud = true;
+        if (isSavingToCloud || adminHasUnsavedEdits) return;
+
+        const incomingTs = Number((payload.settings && payload.settings.updatedAt) || payload.updatedAt || 0);
+        const isLocalSource = payload.source === 'local';
+        if (isLocalSource && hasHydratedFromCloud && lastSyncedUpdatedAt >= incomingTs) return;
+        if (!isLocalSource) {
+          hasHydratedFromCloud = true;
+          if (incomingTs > lastSyncedUpdatedAt) lastSyncedUpdatedAt = incomingTs;
+          saveLocalCache(Object.assign({}, payload, { source: 'local', updatedAt: incomingTs || Date.now() }));
+        } else if (incomingTs > lastSyncedUpdatedAt) {
+          lastSyncedUpdatedAt = incomingTs;
+        }
 
         const s = payload.settings || {};
         if (typeof s.adminPassword === 'string' && s.adminPassword.trim()) state.adminPassword = s.adminPassword.trim();
@@ -6591,11 +6676,11 @@
         if (Array.isArray(s.eyeOneLiners) && s.eyeOneLiners.length) state.eyeOneLiners = [...s.eyeOneLiners];
 
         if (Array.isArray(payload.eyePhotos)) {
-          state.customEyeDataUrls = payload.eyePhotos;
+          state.customEyeDataUrls = [...payload.eyePhotos];
           if (state.currentPage === 3) initPage3UniverseAndEyes();
         }
 
-        if (typeof payload.facePhoto === 'string' && payload.facePhoto !== state.customFaceDataUrl) {
+        if (typeof payload.facePhoto === 'string' && (payload.facePhoto !== state.customFaceDataUrl || (payload.facePhoto && !state.customFaceImg))) {
           state.customFaceDataUrl = payload.facePhoto;
           loadImageFromDataUrl(payload.facePhoto, (img) => {
             state.customFaceImg = img;
@@ -6608,7 +6693,7 @@
           });
         }
 
-        if (typeof payload.myEyePhoto === 'string' && payload.myEyePhoto !== state.myEyeDataUrl) {
+        if (typeof payload.myEyePhoto === 'string' && (payload.myEyePhoto !== state.myEyeDataUrl || (payload.myEyePhoto && !state.myEyeImg))) {
           state.myEyeDataUrl = payload.myEyePhoto;
           loadImageFromDataUrl(payload.myEyePhoto, (img) => {
             state.myEyeImg = img;
@@ -6616,7 +6701,7 @@
           });
         }
 
-        if (typeof payload.herInEyePhoto === 'string' && payload.herInEyePhoto !== state.herInEyeDataUrl) {
+        if (typeof payload.herInEyePhoto === 'string' && (payload.herInEyePhoto !== state.herInEyeDataUrl || (payload.herInEyePhoto && !state.herInEyeImg))) {
           state.herInEyeDataUrl = payload.herInEyePhoto;
           loadImageFromDataUrl(payload.herInEyePhoto, (img) => {
             state.herInEyeImg = img;
@@ -6643,22 +6728,41 @@
         }
       };
 
-      /* Save Permanently to Cloud Storage */
+      /* Save Permanently to Cloud Storage + Instant Local IndexedDB Cache */
       saveCloudBtn.addEventListener('click', async () => {
-        if (!window.__cloudSync || !window.__cloudSync.isReady()) {
-          exportStatusMsg.style.color = '#dc2626';
-          exportStatusMsg.textContent = 'Cloud not connected yet — check Settings tab or internet connection.';
-          return;
-        }
-        try {
-          audioManager.stopPreview();
-          saveCloudBtn.disabled = true;
-          exportStatusMsg.style.color = '#2563eb';
-          exportStatusMsg.textContent = 'Saving permanently to cloud...';
+        audioManager.stopPreview();
+        isSavingToCloud = true;
+        saveCloudBtn.disabled = true;
 
+        const saveTs = Date.now();
+        try {
+          exportStatusMsg.style.color = '#2563eb';
+          exportStatusMsg.textContent = 'Saving locally & syncing to Firebase Cloud...';
+
+          // 1. Always persist immediately to browser IndexedDB so refresh on this device never loses edits
+          await saveLocalCache(buildSnapshotPayloadFromState(saveTs));
+          lastSyncedUpdatedAt = saveTs;
+
+          // 2. If cloud wasn't ready yet, auto-retry connection once before giving up
+          if (window.__cloudSync && !window.__cloudSync.isReady() && window.__cloudSync.retryConnect) {
+            exportStatusMsg.textContent = 'Reconnecting to Firebase Cloud...';
+            await window.__cloudSync.retryConnect().catch(() => {});
+          }
+
+          if (!window.__cloudSync || !window.__cloudSync.isReady()) {
+            clearAdminDirty();
+            applyAllTexts();
+            if (state.currentPage === 3) initPage3UniverseAndEyes();
+            if (state.currentPage === 4) buildWebGL3DMoonMosaic();
+            exportStatusMsg.style.color = '#d97706';
+            exportStatusMsg.textContent = `⚠ Saved on THIS phone only. Cloud offline: ${lastCloudErrorMsg || 'Check Firebase Auth / Internet.'}`;
+            return;
+          }
+
+          // 3. Upload all photos, audio & settings to Firebase Cloud and verify server write
           const result = await window.__cloudSync.saveAll(state, (msg) => {
             exportStatusMsg.textContent = msg;
-          });
+          }, saveTs);
 
           clearAdminDirty();
           applyAllTexts();
@@ -6667,13 +6771,15 @@
 
           exportStatusMsg.style.color = '#15803d';
           exportStatusMsg.textContent = result.warning
-            ? `✓ Saved Permanently! (${result.warning})`
-            : '✓ Saved Permanently! Ab refresh karne par bhi sab data safe rahega ✨';
+            ? `✓ Saved to Cloud & Verified! (${result.warning})`
+            : '✓ Saved Permanently to Cloud & Verified! Refresh ya kisi bhi phone par yahi dikhega ✨';
           triggerHaptic([35, 50, 35]);
         } catch (err) {
           exportStatusMsg.style.color = '#dc2626';
-          exportStatusMsg.textContent = `Save failed: ${(err && err.message) || 'Please try slightly smaller photos/audio.'}`;
+          const reason = (err && (err.code ? `${err.code}: ${err.message}` : err.message)) || 'Unknown cloud error';
+          exportStatusMsg.textContent = `Cloud save failed (saved locally on this device): ${reason}`;
         } finally {
+          isSavingToCloud = false;
           saveCloudBtn.disabled = false;
         }
       });
@@ -6936,7 +7042,8 @@
       function openAdminPanel() {
         customizeModal.classList.add('open');
         closeWarningArmed = false;
-        exportStatusMsg.textContent = '';
+        exportStatusMsg.style.color = lastCloudErrorMsg ? '#dc2626' : '#2563eb';
+        exportStatusMsg.textContent = lastCloudErrorMsg ? `⚠ ${lastCloudErrorMsg}` : '';
         syncAdminUIFromState();
         if (window.__cloudSync && window.__cloudSync.getManualConfig) {
           const mc = window.__cloudSync.getManualConfig();
@@ -7371,6 +7478,12 @@
         initPage1Scene();
         animatePage1();
         updateSoundBtnUI();
+        // Hydrate immediately from local IndexedDB cache while Firebase Cloud connects
+        loadLocalCache().then((cached) => {
+          if (cached && !hasHydratedFromCloud && !adminHasUnsavedEdits) {
+            window.__applyCloudState(cached);
+          }
+        });
       }
 
       if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
@@ -7384,7 +7497,7 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
     import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import { getFirestore, doc, setDoc, deleteDoc, collection, getDocs, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+    import { initializeFirestore, getFirestore, doc, setDoc, deleteDoc, collection, getDocs, getDocFromServer, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
     /*__CLOUD_CONFIG_START__*/
     const EXTERNAL_CLOUD_CONFIG = {
@@ -7398,9 +7511,14 @@
     };
     /*__CLOUD_CONFIG_END__*/
 
-    const appId = typeof __app_id !== 'undefined' ? __app_id : 'celestial-moon-proposal';
-    const rawConfig = typeof __firebase_config !== 'undefined' ? __firebase_config : EXTERNAL_CLOUD_CONFIG;
-    let manualExternalConfig = EXTERNAL_CLOUD_CONFIG;
+    const hasExternalConfig = !!(EXTERNAL_CLOUD_CONFIG && EXTERNAL_CLOUD_CONFIG.apiKey && EXTERNAL_CLOUD_CONFIG.projectId);
+    const appId = hasExternalConfig
+      ? 'celestial-moon-proposal'
+      : (typeof __app_id !== 'undefined' ? __app_id : 'celestial-moon-proposal');
+    const rawConfig = hasExternalConfig
+      ? EXTERNAL_CLOUD_CONFIG
+      : (typeof __firebase_config !== 'undefined' ? __firebase_config : null);
+    let manualExternalConfig = hasExternalConfig ? EXTERNAL_CLOUD_CONFIG : null;
     let parsedConfig = null;
     try {
       parsedConfig = typeof rawConfig === 'string' ? JSON.parse(rawConfig) : rawConfig;
@@ -7410,7 +7528,7 @@
 
     const COLLECTION_NAME = 'proposal_site';
     const ACTIVITY_COLLECTION = 'proposal_activity';
-    const CHUNK_SIZE = 420000;
+    const CHUNK_SIZE = 400000;
     const MAX_AUDIO_CHUNKS = 10;
 
     let db = null;
@@ -7421,6 +7539,16 @@
     let unsubSite = null;
     let unsubActivity = null;
     let appCounter = 0;
+
+    function withTimeout(promise, ms, label) {
+      let timer;
+      return Promise.race([
+        promise,
+        new Promise((_, reject) => {
+          timer = setTimeout(() => reject(new Error(`${label} timed out (${Math.round(ms / 1000)}s). Check internet or Firestore Rules.`)), ms);
+        })
+      ]).finally(() => clearTimeout(timer));
+    }
 
     function getSiteColRef() {
       return collection(db, 'artifacts', appId, 'public', 'data', COLLECTION_NAME);
@@ -7438,19 +7566,19 @@
       return doc(db, 'artifacts', appId, 'public', 'data', ACTIVITY_COLLECTION, docId);
     }
 
-    function shrinkDataUrlIfNeeded(dataUrl, maxBytes = 680000) {
+    function shrinkDataUrlIfNeeded(dataUrl, maxBytes = 640000) {
       if (!dataUrl || dataUrl.length <= maxBytes) return Promise.resolve(dataUrl);
       return new Promise((resolve) => {
         const img = new Image();
         img.onload = () => {
           let w = img.naturalWidth || img.width;
           let h = img.naturalHeight || img.height;
-          let quality = 0.8;
+          let quality = 0.78;
           let out = dataUrl;
-          for (let step = 0; step < 6 && out.length > maxBytes; step++) {
-            w = Math.max(240, Math.round(w * 0.78));
-            h = Math.max(240, Math.round(h * 0.78));
-            quality = Math.max(0.45, quality - 0.08);
+          for (let step = 0; step < 8 && out.length > maxBytes; step++) {
+            w = Math.max(200, Math.round(w * 0.75));
+            h = Math.max(200, Math.round(h * 0.75));
+            quality = Math.max(0.4, quality - 0.07);
             const c = document.createElement('canvas');
             c.width = w; c.height = h;
             c.getContext('2d').drawImage(img, 0, 0, w, h);
@@ -7504,6 +7632,8 @@
 
       if (window.__applyCloudState) {
         window.__applyCloudState({
+          source: 'cloud',
+          updatedAt: Number(settings.updatedAt) || Date.now(),
           settings,
           eyePhotos,
           facePhoto: settings.hasFace && docsMap.face_photo ? (docsMap.face_photo.dataUrl || '') : '',
@@ -7527,23 +7657,31 @@
         appCounter += 1;
         const app = initializeApp(cfgToUse, `proposal_cloud_${appCounter}`);
         const auth = getAuth(app);
-        db = getFirestore(app);
+        try {
+          db = initializeFirestore(app, { experimentalForceLongPolling: true, useFetchStreams: false });
+        } catch (_) {
+          db = getFirestore(app);
+        }
 
         let cred;
-        if (!overrideConfig && typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-          cred = await signInWithCustomToken(auth, __initial_auth_token);
+        const useCustomToken = !overrideConfig && !hasExternalConfig && typeof __initial_auth_token !== 'undefined' && __initial_auth_token;
+        if (useCustomToken) {
+          cred = await withTimeout(signInWithCustomToken(auth, __initial_auth_token), 12000, 'Auth login');
         } else {
-          cred = await signInAnonymously(auth);
+          cred = await withTimeout(signInAnonymously(auth), 12000, 'Anonymous Auth');
         }
         currentUser = cred.user;
         ready = true;
         if (window.__onCloudStatusChange) window.__onCloudStatusChange(true, '🟢 Live Cloud Sync');
 
         try {
-          const initialSnap = await getDocs(getSiteColRef());
+          const initialSnap = await withTimeout(getDocs(getSiteColRef()), 12000, 'Initial cloud load');
           processSiteSnapshot(initialSnap);
         } catch (fetchErr) {
           console.error('Initial cloud fetch error:', fetchErr);
+          const fMsg = fetchErr && fetchErr.code ? `${fetchErr.code}: ${fetchErr.message}` : (fetchErr && fetchErr.message) || 'Could not read Firestore';
+          if (window.__onCloudStatusChange) window.__onCloudStatusChange(false, '⚠ Cloud Read Error', `Firestore read blocked (${fMsg})`);
+          return;
         }
 
         unsubSite = onSnapshot(
@@ -7553,7 +7691,7 @@
           },
           (err) => {
             console.error('Cloud sync listener error:', err);
-            const msg = err && err.message ? err.message : 'Check Firestore Rules';
+            const msg = err && err.code ? `${err.code}: ${err.message}` : (err && err.message) || 'Check Firestore Rules';
             if (window.__onCloudStatusChange) window.__onCloudStatusChange(false, '⚠ Sync Paused', `Cloud error: ${msg}`);
           }
         );
@@ -7579,7 +7717,7 @@
       } catch (err) {
         console.error('Cloud init failed:', err);
         ready = false;
-        const errMsg = err && err.code ? `Cloud error (${err.code}): ${err.message}` : 'Cloud init failed';
+        const errMsg = err && err.code ? `Cloud error (${err.code}): ${err.message}` : ((err && err.message) || 'Cloud init failed');
         if (window.__onCloudStatusChange) window.__onCloudStatusChange(false, '⚪ Offline Mode', errMsg);
         if (overrideConfig) throw err;
       }
@@ -7592,6 +7730,10 @@
 
       getManualConfig() {
         return manualExternalConfig || parsedConfig;
+      },
+
+      async retryConnect() {
+        await initCloudSync(parsedConfig);
       },
 
       async connectManualConfig(cfg) {
@@ -7617,7 +7759,7 @@
         knownActivityIds = new Set();
       },
 
-      async saveAll(stateObj, onProgress) {
+      async saveAll(stateObj, onProgress, saveTs = Date.now()) {
         if (!currentUser || !db) throw new Error('Cloud storage is not authenticated.');
         const writeSet = new Set();
         let warning = '';
@@ -7626,34 +7768,34 @@
 
         const eyeUrls = Array.isArray(stateObj.customEyeDataUrls) ? stateObj.customEyeDataUrls.slice(0, 8) : [];
         for (let i = 0; i < eyeUrls.length; i++) {
-          report(`Saving eye photo ${i + 1}/${eyeUrls.length}...`);
-          const safeUrl = await shrinkDataUrlIfNeeded(eyeUrls[i], 650000);
+          report(`Uploading eye photo ${i + 1}/${eyeUrls.length}...`);
+          const safeUrl = await shrinkDataUrlIfNeeded(eyeUrls[i], 620000);
           const id = `eye_photo_${i}`;
-          await setDoc(getSiteDocRef(id), { dataUrl: safeUrl, updatedAt: Date.now() });
+          await withTimeout(setDoc(getSiteDocRef(id), { dataUrl: safeUrl, updatedAt: saveTs }), 18000, `Eye photo ${i + 1}`);
           writeSet.add(id);
         }
 
         const hasFace = !!stateObj.customFaceDataUrl;
         if (hasFace) {
-          report('Saving face portrait...');
-          const safeFace = await shrinkDataUrlIfNeeded(stateObj.customFaceDataUrl, 680000);
-          await setDoc(getSiteDocRef('face_photo'), { dataUrl: safeFace, updatedAt: Date.now() });
+          report('Uploading face portrait...');
+          const safeFace = await shrinkDataUrlIfNeeded(stateObj.customFaceDataUrl, 640000);
+          await withTimeout(setDoc(getSiteDocRef('face_photo'), { dataUrl: safeFace, updatedAt: saveTs }), 18000, 'Face portrait');
           writeSet.add('face_photo');
         }
 
         const hasMyEye = !!stateObj.myEyeDataUrl;
         if (hasMyEye) {
-          report('Saving your eye photo...');
-          const safeMyEye = await shrinkDataUrlIfNeeded(stateObj.myEyeDataUrl, 680000);
-          await setDoc(getSiteDocRef('my_eye_photo'), { dataUrl: safeMyEye, updatedAt: Date.now() });
+          report('Uploading your eye photo...');
+          const safeMyEye = await shrinkDataUrlIfNeeded(stateObj.myEyeDataUrl, 640000);
+          await withTimeout(setDoc(getSiteDocRef('my_eye_photo'), { dataUrl: safeMyEye, updatedAt: saveTs }), 18000, 'My eye photo');
           writeSet.add('my_eye_photo');
         }
 
         const hasHerInEye = !!stateObj.herInEyeDataUrl;
         if (hasHerInEye) {
-          report('Saving reflection photo...');
-          const safeHer = await shrinkDataUrlIfNeeded(stateObj.herInEyeDataUrl, 680000);
-          await setDoc(getSiteDocRef('her_in_eye_photo'), { dataUrl: safeHer, updatedAt: Date.now() });
+          report('Uploading reflection photo...');
+          const safeHer = await shrinkDataUrlIfNeeded(stateObj.herInEyeDataUrl, 640000);
+          await withTimeout(setDoc(getSiteDocRef('her_in_eye_photo'), { dataUrl: safeHer, updatedAt: saveTs }), 18000, 'Reflection photo');
           writeSet.add('her_in_eye_photo');
         }
 
@@ -7667,11 +7809,11 @@
               musicMeta[pNum] = { name: '', start: 0, end: 0, duration: 0, volume: 0.75, chunks: 0 };
               continue;
             }
-            report(`Saving Page ${pNum} music...`);
+            report(`Uploading Page ${pNum} music...`);
             for (let c = 0; c < totalChunks; c++) {
               const id = `music_${pNum}_c${c}`;
               const slice = cfg.dataUrl.slice(c * CHUNK_SIZE, (c + 1) * CHUNK_SIZE);
-              await setDoc(getSiteDocRef(id), { chunk: slice, updatedAt: Date.now() });
+              await withTimeout(setDoc(getSiteDocRef(id), { chunk: slice, updatedAt: saveTs }), 18000, `Page ${pNum} music`);
               writeSet.add(id);
             }
             musicMeta[pNum] = {
@@ -7687,25 +7829,33 @@
           }
         }
 
-        report('Finalizing live sync...');
+        report('Verifying cloud save...');
         writeSet.add('settings');
-        await setDoc(getSiteDocRef('settings'), {
+        const cleanSettings = JSON.parse(JSON.stringify({
           adminPassword: (stateObj.adminPassword || '1234').trim() || '1234',
-          namesConfig: stateObj.namesConfig,
-          chocolateConfig: stateObj.chocolateConfig,
-          textsConfig: stateObj.textsConfig,
-          pupilConfig: stateObj.pupilConfig,
-          mosaicDetail: stateObj.mosaicDetail,
-          acceptedPasswords: stateObj.acceptedPasswords,
-          firstMetDate: stateObj.firstMetDate,
-          eyeOneLiners: stateObj.eyeOneLiners,
+          namesConfig: stateObj.namesConfig || { left: 'V', right: 'K', bookSub: 'V ♥ K • Written in the Moon & Stars' },
+          chocolateConfig: stateObj.chocolateConfig || { primary: 'milky_cube', secondary: 'kitkat' },
+          textsConfig: stateObj.textsConfig || {},
+          pupilConfig: stateObj.pupilConfig || { x: 50, y: 50, r: 22, targetZoom: 0, herAngle: 0 },
+          mosaicDetail: stateObj.mosaicDetail || 'high',
+          acceptedPasswords: Array.isArray(stateObj.acceptedPasswords) ? stateObj.acceptedPasswords : ['gadha'],
+          firstMetDate: stateObj.firstMetDate || '2026-02-08',
+          eyeOneLiners: Array.isArray(stateObj.eyeOneLiners) ? stateObj.eyeOneLiners : [],
           eyeCount: eyeUrls.length,
           hasFace,
           hasMyEye,
           hasHerInEye,
           musicMeta,
-          updatedAt: Date.now()
-        });
+          updatedAt: saveTs
+        }));
+
+        await withTimeout(setDoc(getSiteDocRef('settings'), cleanSettings), 15000, 'Saving settings');
+
+        // Confirm directly from Firebase server that the document was written & is readable
+        const verifySnap = await withTimeout(getDocFromServer(getSiteDocRef('settings')), 12000, 'Server verify');
+        if (!verifySnap.exists()) {
+          throw new Error('Server did not persist settings. Check Firestore Rules.');
+        }
 
         for (const oldId of knownDocIds) {
           if (!writeSet.has(oldId)) {
